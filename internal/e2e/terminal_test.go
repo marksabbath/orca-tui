@@ -132,12 +132,12 @@ func TestFullScreenProgramsWork(t *testing.T) {
 
 func TestHostileShellOutputNeverReachesTheHost(t *testing.T) {
 	h := startShell(t, setup{})
-	script := `printf '\033]52;c;aGVsbG8=\007\033]8;;https://evil.example\033\\LINK\033]8;;\033\\\033]0;pwned\007\033P+q544e\033\\ \342\200\256bidi\302\233 DONE\n'`
+	script := `printf '\033]52;c;aGVsbG8=\007\033]8;;https://evil.example\033\\LINK\033]8;;\033\\\033]0;pwned\007\033P+q544e\033\\ \342\200\256bidi\302\233 HOSTILE-END\n'`
 	if err := os.WriteFile(filepath.Join(h.workspace, "hostile.sh"), []byte(script+"\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	h.typeLine("sh hostile.sh")
-	h.waitText("DONE")
+	h.waitText("HOSTILE-END")
 	raw := h.raw()
 	for _, bad := range []string{"\x1b]", "\x1bP", "\x07", "\u202e", "\u009b", "aGVsbG8", "evil.example", "pwned"} {
 		if strings.Contains(raw, bad) {

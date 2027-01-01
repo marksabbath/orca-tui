@@ -427,7 +427,7 @@ func TestShellExitClosesOrMarksThePane(t *testing.T) {
 	}
 	lm.waitText("failing")
 	lm.keys(runes("z"))
-	if !strings.Contains(lm.m.status, "has exited") {
+	if !strings.Contains(lm.m.status, "has exited") || !strings.Contains(lm.view(), "has exited") {
 		t.Fatalf("keys on an exited terminal: %q", lm.m.status)
 	}
 }
@@ -446,10 +446,34 @@ func TestWheelScrollsBackAndTypingReturns(t *testing.T) {
 		t.Fatalf("scroll %d:\n%s", lm.m.scroll[leaf.ID], v)
 	}
 	lm.keys(keyEnter)
+	if v := lm.view(); strings.Contains(v, "↑ 30/") || !strings.Contains(v, "row 200") {
+		t.Fatalf("typing goes back to the bottom at once:\n%s", v)
+	}
 	lm.waitText("typed")
 	if lm.m.scroll[leaf.ID] != 0 {
 		t.Fatal("typing goes back to the bottom")
 	}
+}
+
+// A key typed into the shell changes nothing on screen by itself: the
+// shell's echo comes back as output, and output redraws. So it costs no
+// frame. A line typed in one go reaches the TUI as a key per word and per
+// space; a frame for each made the shell fall seconds behind the keyboard
+// on a busy machine (an 18-key line took 5 s under load, and over 30 s on
+// a CI runner).
+func TestTypingIntoTheShellDrawsNoFrame(t *testing.T) {
+	lm := newLocalModel(t, sh(`read x; echo "got:$x"; sleep 30`)...)
+	lm.start()
+	lm.view()
+	drawn := lm.m.framesDrawn
+	for _, k := range []tea.KeyMsg{runes("echo"), {Type: tea.KeySpace, Runes: []rune(" ")}, runes("hi"), keyEnter} {
+		lm.send(k)
+		lm.view()
+	}
+	if n := lm.m.framesDrawn - drawn; n != 0 {
+		t.Fatalf("%d frames drawn for 4 keys typed into the shell, want 0", n)
+	}
+	lm.waitText("got:echo hi") // the shell's output still redraws
 }
 
 func TestWheelGoesToAProgramThatUsesTheMouse(t *testing.T) {

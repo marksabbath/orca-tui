@@ -146,6 +146,15 @@ type Model struct {
 	tree   *split.Tree
 	scroll map[int]int // leaf id → lines scrolled up from the bottom
 
+	// The frame View last drew and how many it drew (for tests). stale
+	// says a message since then changed what the screen shows; keepFrame
+	// is how a handler says the message it is handling changed nothing.
+	frame       string
+	frameAt     string // frameClock when frame was drawn
+	framesDrawn int
+	stale       bool
+	keepFrame   bool
+
 	// Home.
 	homeCursor   int
 	homeScroll   int
@@ -277,8 +286,13 @@ func (m *Model) setStatus(s string, bad bool) {
 // Update handles every message, then stops local terminals that no leaf
 // shows any more.
 func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
+	same := m.bringsNothingNew(msg)
+	m.keepFrame = false
 	_, cmd := m.update(msg)
 	m.reapLocals()
+	if !m.keepFrame && !same {
+		m.stale = true
+	}
 	return m, cmd
 }
 

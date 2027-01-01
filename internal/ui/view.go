@@ -16,11 +16,13 @@ import (
 	"github.com/marksabbath/orca-tui/internal/usage"
 )
 
-// View renders exactly height lines of exactly width cells.
-func (m *Model) View() string {
+// draw renders the whole screen: exactly height lines of exactly width
+// cells.
+func (m *Model) draw() string {
 	if m.width <= 0 || m.height <= 0 {
 		return ""
 	}
+	m.framesDrawn++
 	h := m.columnsHeight()
 	g := m.geometry()
 	side := m.renderSidebar(g.SideW, h)

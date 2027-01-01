@@ -12,6 +12,10 @@ While the version is 0.x, a minor release may change behavior (see Releases in t
 
 - Homebrew tap for macOS: `brew install marksabbath/tap/orca-tui` builds the latest release from source ([marksabbath/homebrew-tap](https://github.com/marksabbath/homebrew-tap)).
 
+### Fixed
+
+- Typing into a local terminal no longer falls behind on a busy machine. The TUI drew a whole frame after every message, even for the polls that bring the same data back several times a second and for keys that only go to the shell. It now draws only when something on screen changed (or the clock moved), so an idle TUI draws about once a second instead of after every poll.
+
 ## [0.1.1] - 2027-01-01
 
 First release with binaries. v0.1.0 was tagged but never released: its release build stopped on the bug fixed here, so it has no binaries. Everything listed under 0.1.0 in CHANGELOG.md ships in 0.1.1.

@@ -217,7 +217,12 @@ func (m *Model) keyLocal(lt *localTerm, k tea.KeyMsg) {
 		m.setStatus("the shell has exited: ctrl+b x closes the pane", false)
 		return
 	}
-	m.scroll[m.tree.Focused().ID] = 0 // typing goes back to the bottom
+	leaf := m.tree.Focused().ID
+	// Typing goes back to the bottom. Otherwise the key changes nothing on
+	// screen until the program answers, and its output redraws: the frame
+	// is kept, so a burst of keys costs no rendering.
+	m.keepFrame = m.scroll[leaf] == 0
+	m.scroll[leaf] = 0
 	if k.Paste {
 		lt.term.Paste(string(k.Runes))
 		return
