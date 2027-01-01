@@ -61,9 +61,9 @@ snapshot:
   version_template: "{{ incpatch .Version }}-snapshot.{{ .ShortCommit }}"
 
 # Release notes come from CHANGELOG.md (scripts/release-notes.sh, passed with
-# --release-notes), not from the commit log.
-changelog:
-  disable: true
+# --release-notes), not from the commit log. The changelog stays enabled:
+# with `disable: true` GoReleaser also drops the --release-notes file and
+# publishes an empty release body.
 
 release:
   github:
