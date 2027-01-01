@@ -193,7 +193,7 @@ func (h *harness) model() *ui.Model { return h.m.(*ui.Model) }
 func (h *harness) waitFor(what string, cond func() bool) time.Duration {
 	h.t.Helper()
 	var worst time.Duration
-	deadline := time.Now().Add(15 * time.Second)
+	deadline := time.Now().Add(slow(15 * time.Second))
 	for !cond() {
 		if time.Now().After(deadline) {
 			h.t.Fatalf("timed out waiting for %s; frame:\n%s", what, h.text())
