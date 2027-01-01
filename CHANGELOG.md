@@ -14,6 +14,7 @@ While the version is 0.x, a minor release may change behavior (see Releases in t
 
 ### Fixed
 
+- `/clear` clears the conversation in the same chat, as in Orca's app: the agent starts from an empty context, without a `y`/`n` question, in any chat. It used to go out as a message, which `orca agent send` refuses, so the status line showed a raw `write failed: agent send: … can't run /clear on a chat` error. No CLI command clears a chat, so this is the one write that uses the runtime's socket (`agentSession.conversationCommand`, internal to Orca, tested on 1.4.329). If an Orca update removes or changes it, `/clear` says so and sends nothing. `/reset`, `/new` and `/clear` with text, which the agent ignores, are not sent either. `/compact` and `/model` still go out as before.
 - Typing into a local terminal no longer falls behind on a busy machine. The TUI drew a whole frame after every message, even for the polls that bring the same data back several times a second and for keys that only go to the shell. It now draws only when something on screen changed (or the clock moved), so an idle TUI draws about once a second instead of after every poll.
 
 ## [0.1.1] - 2027-01-01

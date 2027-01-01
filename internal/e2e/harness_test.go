@@ -133,7 +133,7 @@ func newHarness(t *testing.T, fx fakeorca.Fixture, s setup) *harness {
 	}
 	h.m = ui.New(ui.Options{
 		Reader:     h.fallback,
-		Writer:     &orca.CLIWriter{Runner: h.cli},
+		Writer:     &orca.CLIWriter{Runner: h.cli, Socket: h.client},
 		Config:     cfg,
 		ConfigPath: cfgPath,
 		StatePath:  filepath.Join(h.dir, "state.json"),

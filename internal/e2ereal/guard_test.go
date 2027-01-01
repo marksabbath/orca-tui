@@ -16,7 +16,7 @@ func TestOnlyListedReadMethodsPass(t *testing.T) {
 			t.Errorf("%s: %v", m, err)
 		}
 	}
-	for _, m := range []string{"agent.send", "bots.items.owner.comment", "bots.set", "terminal.send", "terminal.create", "", "status.get.x"} {
+	for _, m := range []string{"agent.send", "agentSession.conversationCommand", "bots.items.owner.comment", "bots.set", "terminal.send", "terminal.create", "", "status.get.x"} {
 		if AllowedMethod(m) == nil {
 			t.Errorf("%q must be refused", m)
 		}

@@ -7,6 +7,8 @@ package fakeorca
 import (
 	"bufio"
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"net"
@@ -51,6 +53,7 @@ const (
 	FaultDrop        // close the connection without a reply (a transport error)
 	FaultHang        // never reply (until Release or Stop)
 	FaultError       // reply ok:false
+	FaultGone        // reply method_not_found, like an Orca without the method
 )
 
 // Call is one request the runtime received.
@@ -250,6 +253,9 @@ func (r *Runtime) handle(conn net.Conn) {
 	case FaultError:
 		conn.Write(errorReply(req.ID, "internal", "the fake runtime was told to fail"))
 		return
+	case FaultGone:
+		conn.Write(errorReply(req.ID, "method_not_found", "Unknown method: "+req.Method))
+		return
 	}
 	result, err := r.result(req.Method, req.Params)
 	if err != nil {
@@ -314,6 +320,12 @@ func (r *Runtime) result(method string, p map[string]any) (any, error) {
 		return map[string]any{"terminal": map[string]any{"handle": h, "status": "running", "tail": fx.Screens[h]}}, nil
 	case "agentSession.modelCatalog":
 		return map[string]any{"models": fx.Models[str("agent")]}, nil
+	case "agentSession.options":
+		return map[string]any{"models": []any{}, "conversationCommands": []string{"clear", "compact"}}, nil
+	case "agentSession.history":
+		return map[string]any{"ok": true, "page": map[string]any{"sessionId": str("sessionId"), "fence": fakeFence, "items": []any{}}}, nil
+	case "agentSession.conversationCommand":
+		return conversationCommand(fx, p), nil
 	case "worktree.show":
 		path, ok := fx.Paths[str("worktree")]
 		if !ok {
@@ -325,6 +337,32 @@ func (r *Runtime) result(method string, p map[string]any) (any, error) {
 			"terminal": map[string]any{"tail": fx.Workers[str("dispatch")]}}, nil
 	}
 	return nil, fmt.Errorf("unknown method %s", method)
+}
+
+// fakeFence is the runtime fence of every fake chat.
+const fakeFence = 2
+
+// conversationCommand is the app's /clear, with the replies seen on Orca
+// 1.4.329: a working chat and a wrong fingerprint are refused inside an
+// ok:true envelope; otherwise agent.read has only "Context cleared" left.
+func conversationCommand(fx *Fixture, p map[string]any) any {
+	refuse := func(code, reason, msg string) any {
+		return map[string]any{"ok": false, "refusal": map[string]any{"code": code, "message": msg, "details": map[string]string{"reason": reason}}}
+	}
+	env, _ := p["envelope"].(map[string]any)
+	id, _ := env["sessionId"].(string)
+	sum := sha256.Sum256([]byte(fmt.Sprintf(`{"fields":{"command":%q},"method":"agentSession.conversationCommand","sessionId":%q}`, p["command"], id)))
+	if env["payloadFingerprint"] != hex.EncodeToString(sum[:]) {
+		return refuse("agent_session_operation_conflict", "fingerprintMismatch", "The payload does not match the fingerprint the client declared for this operation.")
+	}
+	conv := fx.Convs[id]
+	if conv.State == "working" {
+		return refuse("agent_session_operation_invalid", "turnActive", "Wait for the current turn to finish before using this command.")
+	}
+	conv.State, conv.Entries = "", []orca.Entry{{Kind: orca.EntryMessage, Role: "system", Text: "Context cleared"}}
+	fx.Convs[id] = conv
+	return map[string]any{"ok": true, "replayed": false, "fence": fakeFence + 1,
+		"value": map[string]any{"command": "clear", "phase": "committed", "state": "completed"}}
 }
 
 // items is bots.items.list: open items by default, done ones when asked.

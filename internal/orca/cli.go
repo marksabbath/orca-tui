@@ -267,18 +267,22 @@ func (f *FallbackReader) WorkerRead(ctx context.Context, dispatch string, limit 
 		func() (WorkerOutput, error) { return f.Secondary.WorkerRead(ctx, dispatch, limit) })
 }
 
-// Writer is every write the TUI can perform. All writes go through the CLI.
+// Writer is every write the TUI can perform. All go through the CLI except
+// ClearChat, which no CLI command offers (see clear.go).
 type Writer interface {
 	SendMessage(ctx context.Context, chatID, text string) error
 	AnswerItem(ctx context.Context, item Item, decision int, label string) error
 	TerminalSend(ctx context.Context, handle, text string, enter bool) error
 	TerminalInterrupt(ctx context.Context, handle string) error
 	BotSet(ctx context.Context, bot, model, effort string) (Bot, error)
+	ClearChat(ctx context.Context, chatID string) error
 }
 
 // CLIWriter performs writes with `orca ... --json`.
 type CLIWriter struct {
 	Runner Runner
+	// Socket is for ClearChat only. Nil (--cli): ClearChat refuses.
+	Socket *Client
 }
 
 func (w *CLIWriter) run(ctx context.Context, what string, args ...string) error {

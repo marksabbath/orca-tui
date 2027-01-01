@@ -100,8 +100,10 @@ func run(args []string, stdout, stderr io.Writer) error {
 	cliReader := &orca.CLIReader{Runner: runner}
 	fallback := &orca.FallbackReader{Primary: &orca.SocketReader{Client: orca.NewClient(*metaPath)}, Secondary: cliReader}
 	var reader orca.Reader = fallback
+	writer := &orca.CLIWriter{Runner: runner, Socket: orca.NewClient(*metaPath)}
+	writer.Socket.Timeout = 20 * time.Second // clearing waits for the agent to stop
 	if *forceCLI {
-		reader = cliReader
+		reader, writer.Socket = cliReader, nil
 	}
 
 	clip, clipErr := clipboard.New(cfg.Clipboard)
@@ -116,7 +118,7 @@ func run(args []string, stdout, stderr io.Writer) error {
 		Hyperlinks:   links.SupportsHyperlinks(cfg.Hyperlinks, os.Getenv),
 		PointerShape: ui.PointerShapeSupported(os.Getenv),
 		Reader:       reader,
-		Writer:       &orca.CLIWriter{Runner: runner},
+		Writer:       writer,
 		Config:       cfg,
 		ConfigPath:   *configPath,
 		State:        state,

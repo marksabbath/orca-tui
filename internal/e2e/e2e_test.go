@@ -455,3 +455,46 @@ func TestWorkerOutputAndQuit(t *testing.T) {
 }
 
 func ansiStripRunes(s string) []rune { return []rune(sgrOnly.ReplaceAllString(s, "")) }
+
+// /clear empties the same chat, as in Orca's app: no question, no CLI
+// write, and the pane keeps its chat.
+func TestClearEmptiesTheSameChat(t *testing.T) {
+	h := newHarness(t, fixture(), setup{})
+	h.expect("Morning summary is ready")
+	h.keys("i", "/clear", "enter")
+	h.expect("Context cleared")
+	h.expect("ATLAS · HOME")
+	if _, _, ok := h.find("Morning summary is ready"); ok {
+		t.Fatal("the cleared conversation is still shown")
+	}
+	if n, w := h.rt.Count("agentSession.conversationCommand"), h.cli.Writes(); n != 1 || len(w) != 0 {
+		t.Fatalf("%d clears, CLI writes %q", n, w)
+	}
+
+	// Any chat, not only a Home Chat.
+	h.keys("esc")
+	x, y := h.mustFind("Release notes")
+	h.click(x, y)
+	h.keys("enter")
+	h.expect("Notes drafted for version 2.1.")
+	h.keys("i", "/clear", "enter")
+	h.expect("Context cleared")
+	if _, _, ok := h.find("Notes drafted for version 2.1."); ok {
+		t.Fatal("the cleared conversation is still shown")
+	}
+}
+
+// An Orca without the internal method: say so, and write nothing at all.
+func TestClearOnAnOrcaWithoutTheMethod(t *testing.T) {
+	for _, method := range []string{"agentSession.options", "agentSession.conversationCommand"} {
+		h := newHarness(t, fixture(), setup{})
+		h.rt.SetFault(method, fakeorca.FaultGone)
+		h.expect("Morning summary is ready")
+		h.keys("i", "/clear", "enter")
+		h.expect("nothing sent")
+		h.expect("Morning summary is ready")
+		if w := h.cli.Writes(); len(w) != 0 {
+			t.Fatalf("%s: CLI writes %q", method, w)
+		}
+	}
+}

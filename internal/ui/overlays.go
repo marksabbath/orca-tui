@@ -19,6 +19,7 @@ var helpRows = [][2]string{
 	{"Esc", "close the item card"},
 	{"i · Esc", "write in chat or Orca terminal / back to NORMAL"},
 	{"Orca term INSERT", "Enter send · ^C interrupt · ↑/↓ history"},
+	{"/clear", "clear this chat: its agent forgets it (no y/n)"},
 	{"local terminal", "every key goes to the shell · ^b ^b literal ^b"},
 	{"Esc (pasting)", "stop a long paste after the chunk in flight"},
 	{"r · 1-9", "answer Needs you (asks y/n)"},

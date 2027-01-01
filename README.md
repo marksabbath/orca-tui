@@ -215,6 +215,15 @@ Orca delivers agent mail (a worker's report, another bot's answer, its own item 
 
 **The change applies to the whole bot.** Every chat that uses the bot's defaults switches on its next turn. The runtime does have a per-chat `agentSession.setOption {envelope, key, value}` (the GUI's chat option menu uses it), but it is an internal mutation: its envelope needs the session's `expectedRuntimeFence` and a sha256 `payloadFingerprint`, and no CLI command wraps it. So the TUI does not offer a chat-only change.
 
+### Chat commands
+
+A line typed in a chat goes out with `orca agent send`, so a `/` command reaches Orca or the agent as it would from the CLI. `/clear` is the exception:
+
+- **`/clear`** clears this chat in place, in any chat and without asking, as the app's composer does: the agent forgets the conversation and the chat stays the same one. The pane then shows only `Context cleared`, because `agent.read` returns nothing from before it; the app keeps the earlier messages above that line. Orca refuses while the agent is working or has work pending, and the status line shows its reason. `orca agent send` refuses `/clear` and no other CLI command clears a chat, so the TUI calls the app's own method on the socket (see Architecture). With `--cli` there is no socket, and `/clear` says so.
+- **`/reset`, `/new`** and `/clear` with text after it are not sent: the agent takes them as a message and ignores them, with no reply and no error. (In the app, `/new` opens a new chat, or clears the chat for Codex and Antigravity.)
+- **`/compact`** (with or without instructions) is sent: Orca compacts the conversation, and its result shows in the chat.
+- **`/model`** and any other `/` line are sent as messages; the agent answers (Claude shows the current model and how to change it). To change the bot's model use `m` (see Model above); the app's `/model` opens that picker.
+
 Home's WORKERS group lists only live workers (`bots.work.list` entries in state `working`; `◌` marks one that is idle) and its count is the number of rows. Finished, failed and stopped dispatches are not listed.
 
 ## Config
@@ -300,6 +309,7 @@ internal/e2ereal    read-only shape checks against a running Orca (build tag e2e
 - **Methods used:** `status.get`, `bots.list` (its order is the sidebar order), `bots.chats` (titles, and every chat for `c`), `bots.chatTree` (the GUI's sidebar source: which chats are listed, their order, the older fold), `agent.list` (one call gives every live chat and its state, for the sidebar dots), `agent.read`, `bots.items.list` (open items, plus the last 20 done), `bots.items.show` (an item card's latest comment; the item is named by its number as a string), `bots.work.list`, `orchestration.workerRead` (worker splits), `agentSession.modelCatalog` (the model selector), `terminal.list`, `terminal.read` (`screen: true`), `worktree.show` (the workspace directory for `ctrl+b c`).
 - **Polling**, since external clients have no event subscription: only what is visible is polled, and a read still in flight is not repeated. Collapsed bots refresh their chat list every fourth tick.
 - **Writes** go through the `orca` CLI behind the `orca.Writer` interface: `orca agent send` (Enter in INSERT mode), the Needs you answer (option keys, after a `y`/`n` confirmation), `orca bot set` (the model selector, after a `y`/`n` confirmation) and `orca terminal send` (a terminal line; Ctrl+C is the ETX byte `\x03` sent without `--enter`, which the CLI writes to the PTY verbatim). Each argument is passed to the process directly (no shell), so quotes and `$` arrive unchanged; text and titles use the `--text=<value>` form because the CLI's parser would read a value starting with `--` as another flag.
+- **One write uses the socket:** `/clear`. It calls `agentSession.conversationCommand`, the internal method behind the app's `/clear`, with the same token as the reads, after reading `agentSession.options` (does this chat offer `clear`?) and `agentSession.history` (its runtime fence). An Orca update can remove or change the method: the TUI then says this version doesn't offer it and sends nothing in its place.
 - The auth token is only ever put in the request line; it never appears in errors, logs or the UI.
 
 ## Tests
@@ -332,6 +342,7 @@ Tests never touch the real Orca: the socket client runs against a fake Unix-sock
 - **Model selector over the CLI:** `orca bot list --json` leaves out `launch` and `chatAgent`, which the socket's `bots.list` does return. In `--cli` mode, or while reads fall back to the CLI, the selector therefore shows "agent default" and the chat header shows no model. The catalog and the change itself still work.
 - **CLI fallback is thinner than the socket:** `orca bot list --json` has no `chatSessionId`, `needsYou`, workspace, `launch` or sidebar view, and `orca status --json` no `runtimeId`. While reads go through the CLI, a bot's Home opens once its chats arrive (not from the bot row), the Needs you counts in the sidebar are missing, and `ctrl+b c` has no bot workspace to start in.
 - **Model changes** are only tested with a fake runner: `orca bot set` has never been run against a real Orca from this TUI.
+- **`/clear` depends on an internal method** and can stop working after an Orca update. Tested on Orca 1.4.329 with a throwaway Claude chat: clearing it, and the refusal while the agent works. Other agents, and a chat with background tasks or a question open, were not tried.
 - **Sidebar older fold:** the GUI also waits a day after a tab was last focused and holds chats whose workspace is open. The runtime does not expose either, so a chat can fold under `N older` here a little earlier than in the GUI.
 
 ## Phase 2

@@ -35,6 +35,13 @@ type fakeWriter struct {
 	sendHook func(text string) error
 	// deadlines records how long each TerminalSend had left on its context.
 	deadlines []time.Duration
+	cleared   []string // ClearChat's chats
+	clearErr  error
+}
+
+func (w *fakeWriter) ClearChat(ctx context.Context, chatID string) error {
+	w.cleared = append(w.cleared, chatID)
+	return w.clearErr
 }
 
 func (w *fakeWriter) BotSet(ctx context.Context, bot, model, effort string) (orca.Bot, error) {

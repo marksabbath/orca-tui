@@ -327,6 +327,8 @@ func (m *Model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.onModels(msg)
 	case botSetMsg:
 		return m, m.onBotSet(msg)
+	case clearedMsg:
+		return m, m.onCleared(msg)
 	case chatTreeMsg:
 		delete(m.inflight, "tree:"+msg.botID)
 		if msg.err == nil {

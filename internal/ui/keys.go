@@ -239,6 +239,9 @@ func (m *Model) keyInsert(k tea.KeyMsg) tea.Cmd {
 			return nil
 		}
 		m.input = ""
+		if cmd, ok := m.chatCommand(id, text); ok {
+			return cmd
+		}
 		m.setStatus("sending…", false)
 		return m.sendMessage(id, text)
 	case "backspace":
