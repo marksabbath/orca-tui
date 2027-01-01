@@ -8,6 +8,10 @@ While the version is 0.x, a minor release may change behavior (see Releases in t
 
 ## [Unreleased]
 
+### Added
+
+- Homebrew tap for macOS: `brew install marksabbath/tap/orca-tui` builds the latest release from source ([marksabbath/homebrew-tap](https://github.com/marksabbath/homebrew-tap)).
+
 ## [0.1.1] - 2027-01-01
 
 First release with binaries. v0.1.0 was tagged but never released: its release build stopped on the bug fixed here, so it has no binaries. Everything listed under 0.1.0 in CHANGELOG.md ships in 0.1.1.

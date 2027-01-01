@@ -30,6 +30,14 @@ Orca keeps running when you quit. The TUI is a second window onto the same runti
 
 Requirements: macOS or Linux with Orca running on the same machine (tested on Orca 1.4.313 on macOS), and a Nerd Font in the terminal for the provider icons (optional, see `nerd_font`). Building from source needs Go 1.26+ (`brew install go`).
 
+**Homebrew** (macOS; builds from source on your Mac, with Go from Homebrew, so there is nothing unsigned to allow in Gatekeeper):
+
+```sh
+brew install marksabbath/tap/orca-tui
+```
+
+The formula lives in [marksabbath/homebrew-tap](https://github.com/marksabbath/homebrew-tap) and follows the latest stable release. `brew upgrade orca-tui` updates it.
+
 **Release binaries** (from v0.1.1, the first release with binaries; v0.1.0 is a tag without a release): download the archive for your system from [GitHub Releases](https://github.com/marksabbath/orca-tui/releases) (`darwin` for macOS or `linux`, `arm64` or `amd64`), check it against `checksums.txt`, unpack it and put `orca-tui` on your `PATH`:
 
 ```sh
@@ -361,6 +369,7 @@ To release:
 2. Check locally: `make check`, `make release-check`, `make snapshot` (binaries land in `dist/`, which git ignores), and `scripts/release-notes.sh vX.Y.Z` prints the notes.
 3. Tag with an annotated tag and push it: `git tag -a vX.Y.Z -m "vX.Y.Z"` then `git push origin vX.Y.Z`. The release job refuses a lightweight tag, a non-SemVer tag and a version without a dated changelog section.
 4. Once the release is up: `GOPROXY=proxy.golang.org go list -m github.com/marksabbath/orca-tui@vX.Y.Z` makes the version known to the Go module proxy, so `go install …@latest` finds it.
+5. Homebrew: [marksabbath/homebrew-tap](https://github.com/marksabbath/homebrew-tap) checks for a new stable release every six hours (pre-releases are skipped), moves the formula to its source tarball and sha256, and lands the change only after the tap's CI builds and tests it on macOS. To have it sooner, run its "Update orca-tui" workflow by hand. No secret links the two repositories.
 
 A published tag is never moved or reused: a fix goes out as the next patch version.
 
