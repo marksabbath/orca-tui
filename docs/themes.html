@@ -1,0 +1,925 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>orca-tui themes</title>
+<style>
+  :root{color-scheme:dark}
+  body{margin:0;padding:24px 28px 48px;background:#101114;color:#d6d6d6;font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+  h1{font-size:20px;margin:0 0 4px}
+  .lead{color:#9a9a9a;margin:0 0 8px}
+  h2{font-size:15px;margin:28px 0 10px;color:#e8e8e8;border-bottom:1px solid #2a2b30;padding-bottom:6px}
+  h2 small{color:#8a8a8a;font-weight:400}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:16px}
+  .card{background:#17181c;border:1px solid #2a2b30;border-radius:10px;padding:10px 12px 12px}
+  .card header{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .card header b{font-size:14px}
+  .card header code{color:#c8c8c8;background:#222329;padding:1px 6px;border-radius:4px;font-size:12px}
+  .meta{color:#8d8d8d;font-size:11.5px;margin:3px 0 8px}
+  .sw{display:flex;gap:3px;margin:0 0 8px}
+  .sw i{flex:1;height:10px;border-radius:2px}
+
+  .tui{background:var(--bg);color:var(--fg);font:11px/1.45 ui-monospace,"SF Mono",Menlo,Consolas,monospace;border-radius:6px;padding:6px;overflow:hidden}
+  .panes{display:grid;grid-template-columns:112px 1fr;gap:4px}
+  .pane{position:relative;border:1px solid var(--faint);border-radius:5px;padding:12px 6px 6px;min-height:150px}
+  .pane.focus{border-color:var(--acc)}
+  .card[data-border=rounded] .pane{border-radius:5px}
+  .card[data-border=straight] .pane{border-radius:0}
+  .card[data-border=double] .pane{border-style:double;border-width:3px;border-radius:0}
+  .card[data-border=thick] .pane{border-width:2px;border-radius:0}
+  .card[data-border=ascii] .pane{border-style:dashed;border-radius:0}
+  .ttl{position:absolute;top:-8px;left:7px;background:var(--bg);padding:0 4px;color:var(--dim)}
+  .focus .ttl{color:var(--acc);font-weight:700}
+  .row{display:flex;gap:5px;align-items:center;padding:0 3px;border-radius:3px;white-space:nowrap}
+  .row.sel{background:var(--sel)}
+  .row.chat{padding-left:16px;color:var(--dim)}
+  .badge{margin-left:auto;color:var(--warn);font-weight:700}
+  .c-ok{color:var(--ok)} .c-warn{color:var(--warn)} .c-bad{color:var(--bad)} .c-dim{color:var(--dim)} .c-acc{color:var(--acc)}
+  .msg{margin:0 0 6px;padding-left:6px;border-left:2px solid var(--faint)}
+  .msg .who{font-weight:700}
+  .msg.you{border-left-color:var(--you)} .msg.you .who{color:var(--you)} .msg.you .txt{color:var(--you)}
+  .msg.bot .who{color:var(--acc)}
+  .msg code{color:var(--acc2);background:var(--bg2);padding:0 3px}
+  .msg h4{margin:0;color:var(--acc2);font-size:11px}
+  .need{border:1px dashed var(--warn);border-radius:4px;padding:3px 6px;margin:4px 0}
+  .need h5{margin:0;color:var(--warn);font-size:11px}
+  .need b{color:var(--acc)}
+  .input{border-top:1px solid var(--faint);margin-top:6px;padding-top:3px;display:flex;gap:6px}
+  .input .p{color:var(--acc);font-weight:700}
+  .input .mode{margin-left:auto;color:var(--dim)}
+  .usage{display:flex;gap:10px;align-items:center;white-space:nowrap;overflow:hidden;margin-top:5px;padding:0 3px;font-size:10px}
+  .usage .nm{color:var(--dim)}
+  .bar{display:inline-flex;gap:1px;margin:0 3px}
+  .bar i{width:3px;height:7px;background:var(--faint);border-radius:1px}
+  .bar i.f{background:var(--ok)} .bar.w i.f{background:var(--warn)} .bar.b i.f{background:var(--bad)}
+  .pct{font-weight:700} .w .pct{color:var(--warn)} .b .pct{color:var(--bad)}
+  .usage .upd{margin-left:auto;color:var(--dim)}
+  .status{display:flex;margin-top:5px;background:var(--bg2);border-radius:4px;overflow:hidden;white-space:nowrap}
+  .status span{padding:1px 8px}
+  .status .s{background:var(--acc);color:var(--bg);font-weight:700}
+  .status .win{color:var(--dim)} .status .win.on{color:var(--acc);font-weight:700}
+  .status .r{margin-left:auto;color:var(--dim)}
+</style>
+</head>
+<body>
+<h1>orca-tui themes</h1>
+<p class="lead">27 built-in themes. Set one with <code>theme = "&lt;id&gt;"</code> in <code>~/.config/orca-tui/config.toml</code>, run with <code>--theme &lt;id&gt;</code>, or press <code>t</code> for the picker.</p>
+<p class="lead">Each card shows fg, dim and accent contrast against the background (WCAG 2; 4.5:1 is AA for text, 7:1 AAA), and the theme's border style (rounded, straight, double, thick or ascii).</p>
+
+<h2>Original <small>· 4</small></h2>
+<div class="grid">
+<article class="card" data-theme="amber" data-border="rounded">
+  <header><b>Amber</b><code>theme = "amber"</code></header>
+  <div class="meta">Original · 0BSD (orca-tui) · docs/mock.html<br>fg 12.5:1 · dim 3.4:1 · acc 9.6:1 · border rounded</div>
+  <div class="sw" style="--bg:#0b0e14;--bg2:#10141c;--fg:#c9d1d9;--dim:#5c6773;--faint:#2a313c;--acc:#f5a742;--acc2:#7fd962;--warn:#f5a742;--bad:#f07178;--ok:#7fd962;--you:#73b8ff;--sel:#1a2130" title="bg bg2 fg dim faint acc acc2 warn bad ok you sel">
+    <i style="background:var(--bg)"></i><i style="background:var(--bg2)"></i><i style="background:var(--fg)"></i><i style="background:var(--dim)"></i><i style="background:var(--faint)"></i><i style="background:var(--acc)"></i><i style="background:var(--acc2)"></i><i style="background:var(--warn)"></i><i style="background:var(--bad)"></i><i style="background:var(--ok)"></i><i style="background:var(--you)"></i><i style="background:var(--sel)"></i>
+  </div>
+  <div class="tui" style="--bg:#0b0e14;--bg2:#10141c;--fg:#c9d1d9;--dim:#5c6773;--faint:#2a313c;--acc:#f5a742;--acc2:#7fd962;--warn:#f5a742;--bad:#f07178;--ok:#7fd962;--you:#73b8ff;--sel:#1a2130">
+    <div class="panes">
+      <div class="pane side"><span class="ttl">bots</span>
+        <div class="row sel"><span class="c-ok">●</span>Pluto</div>
+        <div class="row chat">Home</div>
+        <div class="row"><span class="c-warn">◐</span>Andromeda<span class="badge">1</span></div>
+        <div class="row"><span class="c-dim">○</span>Mercury</div>
+        <div class="row"><span class="c-dim">○</span>Comet</div>
+      </div>
+      <div class="pane focus"><span class="ttl">pluto · chat</span>
+        <div class="msg you"><div class="who">you</div><div class="txt">Is the garden plan ready?</div></div>
+        <div class="msg bot"><div class="who">pluto</div><div class="txt"><h4>## Status</h4>Tests pass. Run <code>go test ./...</code> first.</div></div>
+        <div class="need"><h5>⚑ NEEDS YOU · 1</h5><b>1</b> Ship it (recommended) <b>2</b> Not yet</div>
+        <div class="input"><span class="p">›</span><span class="c-dim">i to write…</span><span class="mode">NORMAL</span></div>
+      </div>
+    </div>
+    <div class="usage">
+      <span><span class="nm">Claude</span><span class="bar"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i><i></i><i></i></span><span class="pct">50%</span></span>
+      <span class="w"><span class="nm">Gemini</span><span class="bar w"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i></span><span class="pct">75%</span></span>
+      <span class="b"><span class="nm">Codex</span><span class="bar b"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i></span><span class="pct">95%</span></span>
+      <span class="upd">5h · 9m ago</span>
+    </div>
+    <div class="status"><span class="s">orca</span><span class="win">0:bots</span><span class="win on">1:chat*</span><span class="win">2:home</span><span class="r">^b prefix · ? help</span></div>
+  </div>
+</article>
+<article class="card" data-theme="phosphor" data-border="straight">
+  <header><b>Phosphor</b><code>theme = "phosphor"</code></header>
+  <div class="meta">Original · 0BSD (orca-tui) · docs/mock.html<br>fg 15.9:1 · dim 4.0:1 · acc 14.9:1 · border straight</div>
+  <div class="sw" style="--bg:#050a05;--bg2:#081008;--fg:#b8f5b0;--dim:#4f7a4a;--faint:#1c2e1b;--acc:#39ff6a;--acc2:#39ff6a;--warn:#e6ff4a;--bad:#f07178;--ok:#7fd962;--you:#a6ffcb;--sel:#0f1f0f" title="bg bg2 fg dim faint acc acc2 warn bad ok you sel">
+    <i style="background:var(--bg)"></i><i style="background:var(--bg2)"></i><i style="background:var(--fg)"></i><i style="background:var(--dim)"></i><i style="background:var(--faint)"></i><i style="background:var(--acc)"></i><i style="background:var(--acc2)"></i><i style="background:var(--warn)"></i><i style="background:var(--bad)"></i><i style="background:var(--ok)"></i><i style="background:var(--you)"></i><i style="background:var(--sel)"></i>
+  </div>
+  <div class="tui" style="--bg:#050a05;--bg2:#081008;--fg:#b8f5b0;--dim:#4f7a4a;--faint:#1c2e1b;--acc:#39ff6a;--acc2:#39ff6a;--warn:#e6ff4a;--bad:#f07178;--ok:#7fd962;--you:#a6ffcb;--sel:#0f1f0f">
+    <div class="panes">
+      <div class="pane side"><span class="ttl">bots</span>
+        <div class="row sel"><span class="c-ok">●</span>Pluto</div>
+        <div class="row chat">Home</div>
+        <div class="row"><span class="c-warn">◐</span>Andromeda<span class="badge">1</span></div>
+        <div class="row"><span class="c-dim">○</span>Mercury</div>
+        <div class="row"><span class="c-dim">○</span>Comet</div>
+      </div>
+      <div class="pane focus"><span class="ttl">pluto · chat</span>
+        <div class="msg you"><div class="who">you</div><div class="txt">Is the garden plan ready?</div></div>
+        <div class="msg bot"><div class="who">pluto</div><div class="txt"><h4>## Status</h4>Tests pass. Run <code>go test ./...</code> first.</div></div>
+        <div class="need"><h5>⚑ NEEDS YOU · 1</h5><b>1</b> Ship it (recommended) <b>2</b> Not yet</div>
+        <div class="input"><span class="p">›</span><span class="c-dim">i to write…</span><span class="mode">NORMAL</span></div>
+      </div>
+    </div>
+    <div class="usage">
+      <span><span class="nm">Claude</span><span class="bar"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i><i></i><i></i></span><span class="pct">50%</span></span>
+      <span class="w"><span class="nm">Gemini</span><span class="bar w"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i></span><span class="pct">75%</span></span>
+      <span class="b"><span class="nm">Codex</span><span class="bar b"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i></span><span class="pct">95%</span></span>
+      <span class="upd">5h · 9m ago</span>
+    </div>
+    <div class="status"><span class="s">orca</span><span class="win">0:bots</span><span class="win on">1:chat*</span><span class="win">2:home</span><span class="r">^b prefix · ? help</span></div>
+  </div>
+</article>
+<article class="card" data-theme="mocha" data-border="rounded">
+  <header><b>Catppuccin Mocha</b><code>theme = "mocha"</code></header>
+  <div class="meta">Original · MIT · catppuccin.com<br>fg 11.3:1 · dim 3.4:1 · acc 8.1:1 · border rounded</div>
+  <div class="sw" style="--bg:#1e1e2e;--bg2:#181825;--fg:#cdd6f4;--dim:#6c7086;--faint:#313244;--acc:#cba6f7;--acc2:#a6e3a1;--warn:#f9e2af;--bad:#f38ba8;--ok:#a6e3a1;--you:#89b4fa;--sel:#2a2b3d" title="bg bg2 fg dim faint acc acc2 warn bad ok you sel">
+    <i style="background:var(--bg)"></i><i style="background:var(--bg2)"></i><i style="background:var(--fg)"></i><i style="background:var(--dim)"></i><i style="background:var(--faint)"></i><i style="background:var(--acc)"></i><i style="background:var(--acc2)"></i><i style="background:var(--warn)"></i><i style="background:var(--bad)"></i><i style="background:var(--ok)"></i><i style="background:var(--you)"></i><i style="background:var(--sel)"></i>
+  </div>
+  <div class="tui" style="--bg:#1e1e2e;--bg2:#181825;--fg:#cdd6f4;--dim:#6c7086;--faint:#313244;--acc:#cba6f7;--acc2:#a6e3a1;--warn:#f9e2af;--bad:#f38ba8;--ok:#a6e3a1;--you:#89b4fa;--sel:#2a2b3d">
+    <div class="panes">
+      <div class="pane side"><span class="ttl">bots</span>
+        <div class="row sel"><span class="c-ok">●</span>Pluto</div>
+        <div class="row chat">Home</div>
+        <div class="row"><span class="c-warn">◐</span>Andromeda<span class="badge">1</span></div>
+        <div class="row"><span class="c-dim">○</span>Mercury</div>
+        <div class="row"><span class="c-dim">○</span>Comet</div>
+      </div>
+      <div class="pane focus"><span class="ttl">pluto · chat</span>
+        <div class="msg you"><div class="who">you</div><div class="txt">Is the garden plan ready?</div></div>
+        <div class="msg bot"><div class="who">pluto</div><div class="txt"><h4>## Status</h4>Tests pass. Run <code>go test ./...</code> first.</div></div>
+        <div class="need"><h5>⚑ NEEDS YOU · 1</h5><b>1</b> Ship it (recommended) <b>2</b> Not yet</div>
+        <div class="input"><span class="p">›</span><span class="c-dim">i to write…</span><span class="mode">NORMAL</span></div>
+      </div>
+    </div>
+    <div class="usage">
+      <span><span class="nm">Claude</span><span class="bar"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i><i></i><i></i></span><span class="pct">50%</span></span>
+      <span class="w"><span class="nm">Gemini</span><span class="bar w"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i></span><span class="pct">75%</span></span>
+      <span class="b"><span class="nm">Codex</span><span class="bar b"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i></span><span class="pct">95%</span></span>
+      <span class="upd">5h · 9m ago</span>
+    </div>
+    <div class="status"><span class="s">orca</span><span class="win">0:bots</span><span class="win on">1:chat*</span><span class="win">2:home</span><span class="r">^b prefix · ? help</span></div>
+  </div>
+</article>
+<article class="card" data-theme="gruvbox" data-border="straight">
+  <header><b>Gruvbox</b><code>theme = "gruvbox"</code></header>
+  <div class="meta">Original · MIT · github.com/morhetz/gruvbox<br>fg 12.0:1 · dim 3.4:1 · acc 6.5:1 · border straight</div>
+  <div class="sw" style="--bg:#1d2021;--bg2:#282828;--fg:#ebdbb2;--dim:#7c6f64;--faint:#3c3836;--acc:#fe8019;--acc2:#b8bb26;--warn:#fabd2f;--bad:#fb4934;--ok:#b8bb26;--you:#83a598;--sel:#32302f" title="bg bg2 fg dim faint acc acc2 warn bad ok you sel">
+    <i style="background:var(--bg)"></i><i style="background:var(--bg2)"></i><i style="background:var(--fg)"></i><i style="background:var(--dim)"></i><i style="background:var(--faint)"></i><i style="background:var(--acc)"></i><i style="background:var(--acc2)"></i><i style="background:var(--warn)"></i><i style="background:var(--bad)"></i><i style="background:var(--ok)"></i><i style="background:var(--you)"></i><i style="background:var(--sel)"></i>
+  </div>
+  <div class="tui" style="--bg:#1d2021;--bg2:#282828;--fg:#ebdbb2;--dim:#7c6f64;--faint:#3c3836;--acc:#fe8019;--acc2:#b8bb26;--warn:#fabd2f;--bad:#fb4934;--ok:#b8bb26;--you:#83a598;--sel:#32302f">
+    <div class="panes">
+      <div class="pane side"><span class="ttl">bots</span>
+        <div class="row sel"><span class="c-ok">●</span>Pluto</div>
+        <div class="row chat">Home</div>
+        <div class="row"><span class="c-warn">◐</span>Andromeda<span class="badge">1</span></div>
+        <div class="row"><span class="c-dim">○</span>Mercury</div>
+        <div class="row"><span class="c-dim">○</span>Comet</div>
+      </div>
+      <div class="pane focus"><span class="ttl">pluto · chat</span>
+        <div class="msg you"><div class="who">you</div><div class="txt">Is the garden plan ready?</div></div>
+        <div class="msg bot"><div class="who">pluto</div><div class="txt"><h4>## Status</h4>Tests pass. Run <code>go test ./...</code> first.</div></div>
+        <div class="need"><h5>⚑ NEEDS YOU · 1</h5><b>1</b> Ship it (recommended) <b>2</b> Not yet</div>
+        <div class="input"><span class="p">›</span><span class="c-dim">i to write…</span><span class="mode">NORMAL</span></div>
+      </div>
+    </div>
+    <div class="usage">
+      <span><span class="nm">Claude</span><span class="bar"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i><i></i><i></i></span><span class="pct">50%</span></span>
+      <span class="w"><span class="nm">Gemini</span><span class="bar w"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i></span><span class="pct">75%</span></span>
+      <span class="b"><span class="nm">Codex</span><span class="bar b"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i></span><span class="pct">95%</span></span>
+      <span class="upd">5h · 9m ago</span>
+    </div>
+    <div class="status"><span class="s">orca</span><span class="win">0:bots</span><span class="win on">1:chat*</span><span class="win">2:home</span><span class="r">^b prefix · ? help</span></div>
+  </div>
+</article>
+</div>
+
+<h2>Terminal classics <small>· 11</small></h2>
+<div class="grid">
+<article class="card" data-theme="dracula" data-border="rounded">
+  <header><b>Dracula</b><code>theme = "dracula"</code></header>
+  <div class="meta">Terminal classics · MIT · draculatheme.com<br>fg 13.4:1 · dim 3.0:1 · acc 5.9:1 · border rounded</div>
+  <div class="sw" style="--bg:#282a36;--bg2:#21222c;--fg:#f8f8f2;--dim:#6272a4;--faint:#44475a;--acc:#bd93f9;--acc2:#50fa7b;--warn:#ffb86c;--bad:#ff5555;--ok:#50fa7b;--you:#8be9fd;--sel:#44475a" title="bg bg2 fg dim faint acc acc2 warn bad ok you sel">
+    <i style="background:var(--bg)"></i><i style="background:var(--bg2)"></i><i style="background:var(--fg)"></i><i style="background:var(--dim)"></i><i style="background:var(--faint)"></i><i style="background:var(--acc)"></i><i style="background:var(--acc2)"></i><i style="background:var(--warn)"></i><i style="background:var(--bad)"></i><i style="background:var(--ok)"></i><i style="background:var(--you)"></i><i style="background:var(--sel)"></i>
+  </div>
+  <div class="tui" style="--bg:#282a36;--bg2:#21222c;--fg:#f8f8f2;--dim:#6272a4;--faint:#44475a;--acc:#bd93f9;--acc2:#50fa7b;--warn:#ffb86c;--bad:#ff5555;--ok:#50fa7b;--you:#8be9fd;--sel:#44475a">
+    <div class="panes">
+      <div class="pane side"><span class="ttl">bots</span>
+        <div class="row sel"><span class="c-ok">●</span>Pluto</div>
+        <div class="row chat">Home</div>
+        <div class="row"><span class="c-warn">◐</span>Andromeda<span class="badge">1</span></div>
+        <div class="row"><span class="c-dim">○</span>Mercury</div>
+        <div class="row"><span class="c-dim">○</span>Comet</div>
+      </div>
+      <div class="pane focus"><span class="ttl">pluto · chat</span>
+        <div class="msg you"><div class="who">you</div><div class="txt">Is the garden plan ready?</div></div>
+        <div class="msg bot"><div class="who">pluto</div><div class="txt"><h4>## Status</h4>Tests pass. Run <code>go test ./...</code> first.</div></div>
+        <div class="need"><h5>⚑ NEEDS YOU · 1</h5><b>1</b> Ship it (recommended) <b>2</b> Not yet</div>
+        <div class="input"><span class="p">›</span><span class="c-dim">i to write…</span><span class="mode">NORMAL</span></div>
+      </div>
+    </div>
+    <div class="usage">
+      <span><span class="nm">Claude</span><span class="bar"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i><i></i><i></i></span><span class="pct">50%</span></span>
+      <span class="w"><span class="nm">Gemini</span><span class="bar w"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i></span><span class="pct">75%</span></span>
+      <span class="b"><span class="nm">Codex</span><span class="bar b"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i></span><span class="pct">95%</span></span>
+      <span class="upd">5h · 9m ago</span>
+    </div>
+    <div class="status"><span class="s">orca</span><span class="win">0:bots</span><span class="win on">1:chat*</span><span class="win">2:home</span><span class="r">^b prefix · ? help</span></div>
+  </div>
+</article>
+<article class="card" data-theme="nord" data-border="straight">
+  <header><b>Nord</b><code>theme = "nord"</code></header>
+  <div class="meta">Terminal classics · MIT · nordtheme.com<br>fg 9.2:1 · dim 3.5:1 · acc 6.2:1 · border straight</div>
+  <div class="sw" style="--bg:#2e3440;--bg2:#3b4252;--fg:#d8dee9;--dim:#7b88a1;--faint:#4c566a;--acc:#88c0d0;--acc2:#a3be8c;--warn:#ebcb8b;--bad:#bf616a;--ok:#a3be8c;--you:#81a1c1;--sel:#434c5e" title="bg bg2 fg dim faint acc acc2 warn bad ok you sel">
+    <i style="background:var(--bg)"></i><i style="background:var(--bg2)"></i><i style="background:var(--fg)"></i><i style="background:var(--dim)"></i><i style="background:var(--faint)"></i><i style="background:var(--acc)"></i><i style="background:var(--acc2)"></i><i style="background:var(--warn)"></i><i style="background:var(--bad)"></i><i style="background:var(--ok)"></i><i style="background:var(--you)"></i><i style="background:var(--sel)"></i>
+  </div>
+  <div class="tui" style="--bg:#2e3440;--bg2:#3b4252;--fg:#d8dee9;--dim:#7b88a1;--faint:#4c566a;--acc:#88c0d0;--acc2:#a3be8c;--warn:#ebcb8b;--bad:#bf616a;--ok:#a3be8c;--you:#81a1c1;--sel:#434c5e">
+    <div class="panes">
+      <div class="pane side"><span class="ttl">bots</span>
+        <div class="row sel"><span class="c-ok">●</span>Pluto</div>
+        <div class="row chat">Home</div>
+        <div class="row"><span class="c-warn">◐</span>Andromeda<span class="badge">1</span></div>
+        <div class="row"><span class="c-dim">○</span>Mercury</div>
+        <div class="row"><span class="c-dim">○</span>Comet</div>
+      </div>
+      <div class="pane focus"><span class="ttl">pluto · chat</span>
+        <div class="msg you"><div class="who">you</div><div class="txt">Is the garden plan ready?</div></div>
+        <div class="msg bot"><div class="who">pluto</div><div class="txt"><h4>## Status</h4>Tests pass. Run <code>go test ./...</code> first.</div></div>
+        <div class="need"><h5>⚑ NEEDS YOU · 1</h5><b>1</b> Ship it (recommended) <b>2</b> Not yet</div>
+        <div class="input"><span class="p">›</span><span class="c-dim">i to write…</span><span class="mode">NORMAL</span></div>
+      </div>
+    </div>
+    <div class="usage">
+      <span><span class="nm">Claude</span><span class="bar"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i><i></i><i></i></span><span class="pct">50%</span></span>
+      <span class="w"><span class="nm">Gemini</span><span class="bar w"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i></span><span class="pct">75%</span></span>
+      <span class="b"><span class="nm">Codex</span><span class="bar b"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i></span><span class="pct">95%</span></span>
+      <span class="upd">5h · 9m ago</span>
+    </div>
+    <div class="status"><span class="s">orca</span><span class="win">0:bots</span><span class="win on">1:chat*</span><span class="win">2:home</span><span class="r">^b prefix · ? help</span></div>
+  </div>
+</article>
+<article class="card" data-theme="solarized-dark" data-border="straight">
+  <header><b>Solarized Dark</b><code>theme = "solarized-dark"</code></header>
+  <div class="meta">Terminal classics · MIT · ethanschoonover.com/solarized<br>fg 5.6:1 · dim 3.4:1 · acc 3.3:1 · border straight</div>
+  <div class="sw" style="--bg:#002b36;--bg2:#073642;--fg:#93a1a1;--dim:#657b83;--faint:#2a4a52;--acc:#cb4b16;--acc2:#2aa198;--warn:#b58900;--bad:#dc322f;--ok:#859900;--you:#268bd2;--sel:#073642" title="bg bg2 fg dim faint acc acc2 warn bad ok you sel">
+    <i style="background:var(--bg)"></i><i style="background:var(--bg2)"></i><i style="background:var(--fg)"></i><i style="background:var(--dim)"></i><i style="background:var(--faint)"></i><i style="background:var(--acc)"></i><i style="background:var(--acc2)"></i><i style="background:var(--warn)"></i><i style="background:var(--bad)"></i><i style="background:var(--ok)"></i><i style="background:var(--you)"></i><i style="background:var(--sel)"></i>
+  </div>
+  <div class="tui" style="--bg:#002b36;--bg2:#073642;--fg:#93a1a1;--dim:#657b83;--faint:#2a4a52;--acc:#cb4b16;--acc2:#2aa198;--warn:#b58900;--bad:#dc322f;--ok:#859900;--you:#268bd2;--sel:#073642">
+    <div class="panes">
+      <div class="pane side"><span class="ttl">bots</span>
+        <div class="row sel"><span class="c-ok">●</span>Pluto</div>
+        <div class="row chat">Home</div>
+        <div class="row"><span class="c-warn">◐</span>Andromeda<span class="badge">1</span></div>
+        <div class="row"><span class="c-dim">○</span>Mercury</div>
+        <div class="row"><span class="c-dim">○</span>Comet</div>
+      </div>
+      <div class="pane focus"><span class="ttl">pluto · chat</span>
+        <div class="msg you"><div class="who">you</div><div class="txt">Is the garden plan ready?</div></div>
+        <div class="msg bot"><div class="who">pluto</div><div class="txt"><h4>## Status</h4>Tests pass. Run <code>go test ./...</code> first.</div></div>
+        <div class="need"><h5>⚑ NEEDS YOU · 1</h5><b>1</b> Ship it (recommended) <b>2</b> Not yet</div>
+        <div class="input"><span class="p">›</span><span class="c-dim">i to write…</span><span class="mode">NORMAL</span></div>
+      </div>
+    </div>
+    <div class="usage">
+      <span><span class="nm">Claude</span><span class="bar"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i><i></i><i></i></span><span class="pct">50%</span></span>
+      <span class="w"><span class="nm">Gemini</span><span class="bar w"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i></span><span class="pct">75%</span></span>
+      <span class="b"><span class="nm">Codex</span><span class="bar b"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i></span><span class="pct">95%</span></span>
+      <span class="upd">5h · 9m ago</span>
+    </div>
+    <div class="status"><span class="s">orca</span><span class="win">0:bots</span><span class="win on">1:chat*</span><span class="win">2:home</span><span class="r">^b prefix · ? help</span></div>
+  </div>
+</article>
+<article class="card" data-theme="solarized-light" data-border="straight">
+  <header><b>Solarized Light</b><code>theme = "solarized-light"</code></header>
+  <div class="meta">Terminal classics · MIT · ethanschoonover.com/solarized<br>fg 5.8:1 · dim 4.1:1 · acc 3.4:1 · border straight</div>
+  <div class="sw" style="--bg:#fdf6e3;--bg2:#eee8d5;--fg:#4f646b;--dim:#657b83;--faint:#d6cfb8;--acc:#268bd2;--acc2:#2aa198;--warn:#b58900;--bad:#dc322f;--ok:#859900;--you:#6c71c4;--sel:#eee8d5" title="bg bg2 fg dim faint acc acc2 warn bad ok you sel">
+    <i style="background:var(--bg)"></i><i style="background:var(--bg2)"></i><i style="background:var(--fg)"></i><i style="background:var(--dim)"></i><i style="background:var(--faint)"></i><i style="background:var(--acc)"></i><i style="background:var(--acc2)"></i><i style="background:var(--warn)"></i><i style="background:var(--bad)"></i><i style="background:var(--ok)"></i><i style="background:var(--you)"></i><i style="background:var(--sel)"></i>
+  </div>
+  <div class="tui" style="--bg:#fdf6e3;--bg2:#eee8d5;--fg:#4f646b;--dim:#657b83;--faint:#d6cfb8;--acc:#268bd2;--acc2:#2aa198;--warn:#b58900;--bad:#dc322f;--ok:#859900;--you:#6c71c4;--sel:#eee8d5">
+    <div class="panes">
+      <div class="pane side"><span class="ttl">bots</span>
+        <div class="row sel"><span class="c-ok">●</span>Pluto</div>
+        <div class="row chat">Home</div>
+        <div class="row"><span class="c-warn">◐</span>Andromeda<span class="badge">1</span></div>
+        <div class="row"><span class="c-dim">○</span>Mercury</div>
+        <div class="row"><span class="c-dim">○</span>Comet</div>
+      </div>
+      <div class="pane focus"><span class="ttl">pluto · chat</span>
+        <div class="msg you"><div class="who">you</div><div class="txt">Is the garden plan ready?</div></div>
+        <div class="msg bot"><div class="who">pluto</div><div class="txt"><h4>## Status</h4>Tests pass. Run <code>go test ./...</code> first.</div></div>
+        <div class="need"><h5>⚑ NEEDS YOU · 1</h5><b>1</b> Ship it (recommended) <b>2</b> Not yet</div>
+        <div class="input"><span class="p">›</span><span class="c-dim">i to write…</span><span class="mode">NORMAL</span></div>
+      </div>
+    </div>
+    <div class="usage">
+      <span><span class="nm">Claude</span><span class="bar"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i><i></i><i></i></span><span class="pct">50%</span></span>
+      <span class="w"><span class="nm">Gemini</span><span class="bar w"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i></span><span class="pct">75%</span></span>
+      <span class="b"><span class="nm">Codex</span><span class="bar b"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i></span><span class="pct">95%</span></span>
+      <span class="upd">5h · 9m ago</span>
+    </div>
+    <div class="status"><span class="s">orca</span><span class="win">0:bots</span><span class="win on">1:chat*</span><span class="win">2:home</span><span class="r">^b prefix · ? help</span></div>
+  </div>
+</article>
+<article class="card" data-theme="tokyo-night" data-border="rounded">
+  <header><b>Tokyo Night</b><code>theme = "tokyo-night"</code></header>
+  <div class="meta">Terminal classics · MIT · github.com/enkia/tokyo-night-vscode-theme<br>fg 10.6:1 · dim 4.1:1 · acc 6.8:1 · border rounded</div>
+  <div class="sw" style="--bg:#1a1b26;--bg2:#16161e;--fg:#c0caf5;--dim:#737aa2;--faint:#3b4261;--acc:#7aa2f7;--acc2:#bb9af7;--warn:#e0af68;--bad:#f7768e;--ok:#9ece6a;--you:#7dcfff;--sel:#283457" title="bg bg2 fg dim faint acc acc2 warn bad ok you sel">
+    <i style="background:var(--bg)"></i><i style="background:var(--bg2)"></i><i style="background:var(--fg)"></i><i style="background:var(--dim)"></i><i style="background:var(--faint)"></i><i style="background:var(--acc)"></i><i style="background:var(--acc2)"></i><i style="background:var(--warn)"></i><i style="background:var(--bad)"></i><i style="background:var(--ok)"></i><i style="background:var(--you)"></i><i style="background:var(--sel)"></i>
+  </div>
+  <div class="tui" style="--bg:#1a1b26;--bg2:#16161e;--fg:#c0caf5;--dim:#737aa2;--faint:#3b4261;--acc:#7aa2f7;--acc2:#bb9af7;--warn:#e0af68;--bad:#f7768e;--ok:#9ece6a;--you:#7dcfff;--sel:#283457">
+    <div class="panes">
+      <div class="pane side"><span class="ttl">bots</span>
+        <div class="row sel"><span class="c-ok">●</span>Pluto</div>
+        <div class="row chat">Home</div>
+        <div class="row"><span class="c-warn">◐</span>Andromeda<span class="badge">1</span></div>
+        <div class="row"><span class="c-dim">○</span>Mercury</div>
+        <div class="row"><span class="c-dim">○</span>Comet</div>
+      </div>
+      <div class="pane focus"><span class="ttl">pluto · chat</span>
+        <div class="msg you"><div class="who">you</div><div class="txt">Is the garden plan ready?</div></div>
+        <div class="msg bot"><div class="who">pluto</div><div class="txt"><h4>## Status</h4>Tests pass. Run <code>go test ./...</code> first.</div></div>
+        <div class="need"><h5>⚑ NEEDS YOU · 1</h5><b>1</b> Ship it (recommended) <b>2</b> Not yet</div>
+        <div class="input"><span class="p">›</span><span class="c-dim">i to write…</span><span class="mode">NORMAL</span></div>
+      </div>
+    </div>
+    <div class="usage">
+      <span><span class="nm">Claude</span><span class="bar"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i><i></i><i></i></span><span class="pct">50%</span></span>
+      <span class="w"><span class="nm">Gemini</span><span class="bar w"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i></span><span class="pct">75%</span></span>
+      <span class="b"><span class="nm">Codex</span><span class="bar b"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i></span><span class="pct">95%</span></span>
+      <span class="upd">5h · 9m ago</span>
+    </div>
+    <div class="status"><span class="s">orca</span><span class="win">0:bots</span><span class="win on">1:chat*</span><span class="win">2:home</span><span class="r">^b prefix · ? help</span></div>
+  </div>
+</article>
+<article class="card" data-theme="one-dark" data-border="rounded">
+  <header><b>One Dark</b><code>theme = "one-dark"</code></header>
+  <div class="meta">Terminal classics · MIT · github.com/atom/atom (one-dark-syntax)<br>fg 6.6:1 · dim 3.7:1 · acc 5.9:1 · border rounded</div>
+  <div class="sw" style="--bg:#282c34;--bg2:#21252b;--fg:#abb2bf;--dim:#7f848e;--faint:#3e4451;--acc:#61afef;--acc2:#c678dd;--warn:#e5c07b;--bad:#e06c75;--ok:#98c379;--you:#56b6c2;--sel:#2c313c" title="bg bg2 fg dim faint acc acc2 warn bad ok you sel">
+    <i style="background:var(--bg)"></i><i style="background:var(--bg2)"></i><i style="background:var(--fg)"></i><i style="background:var(--dim)"></i><i style="background:var(--faint)"></i><i style="background:var(--acc)"></i><i style="background:var(--acc2)"></i><i style="background:var(--warn)"></i><i style="background:var(--bad)"></i><i style="background:var(--ok)"></i><i style="background:var(--you)"></i><i style="background:var(--sel)"></i>
+  </div>
+  <div class="tui" style="--bg:#282c34;--bg2:#21252b;--fg:#abb2bf;--dim:#7f848e;--faint:#3e4451;--acc:#61afef;--acc2:#c678dd;--warn:#e5c07b;--bad:#e06c75;--ok:#98c379;--you:#56b6c2;--sel:#2c313c">
+    <div class="panes">
+      <div class="pane side"><span class="ttl">bots</span>
+        <div class="row sel"><span class="c-ok">●</span>Pluto</div>
+        <div class="row chat">Home</div>
+        <div class="row"><span class="c-warn">◐</span>Andromeda<span class="badge">1</span></div>
+        <div class="row"><span class="c-dim">○</span>Mercury</div>
+        <div class="row"><span class="c-dim">○</span>Comet</div>
+      </div>
+      <div class="pane focus"><span class="ttl">pluto · chat</span>
+        <div class="msg you"><div class="who">you</div><div class="txt">Is the garden plan ready?</div></div>
+        <div class="msg bot"><div class="who">pluto</div><div class="txt"><h4>## Status</h4>Tests pass. Run <code>go test ./...</code> first.</div></div>
+        <div class="need"><h5>⚑ NEEDS YOU · 1</h5><b>1</b> Ship it (recommended) <b>2</b> Not yet</div>
+        <div class="input"><span class="p">›</span><span class="c-dim">i to write…</span><span class="mode">NORMAL</span></div>
+      </div>
+    </div>
+    <div class="usage">
+      <span><span class="nm">Claude</span><span class="bar"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i><i></i><i></i></span><span class="pct">50%</span></span>
+      <span class="w"><span class="nm">Gemini</span><span class="bar w"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i></span><span class="pct">75%</span></span>
+      <span class="b"><span class="nm">Codex</span><span class="bar b"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i></span><span class="pct">95%</span></span>
+      <span class="upd">5h · 9m ago</span>
+    </div>
+    <div class="status"><span class="s">orca</span><span class="win">0:bots</span><span class="win on">1:chat*</span><span class="win">2:home</span><span class="r">^b prefix · ? help</span></div>
+  </div>
+</article>
+<article class="card" data-theme="monokai" data-border="straight">
+  <header><b>Monokai</b><code>theme = "monokai"</code></header>
+  <div class="meta">Terminal classics · no license (classic palette, widely reused) · monokai.nl (Wimer Hazenberg)<br>fg 13.9:1 · dim 4.3:1 · acc 3.9:1 · border straight</div>
+  <div class="sw" style="--bg:#272822;--bg2:#1e1f1c;--fg:#f8f8f2;--dim:#8f8a72;--faint:#49483e;--acc:#f92672;--acc2:#e6db74;--warn:#fd971f;--bad:#ff4060;--ok:#a6e22e;--you:#66d9ef;--sel:#3e3d32" title="bg bg2 fg dim faint acc acc2 warn bad ok you sel">
+    <i style="background:var(--bg)"></i><i style="background:var(--bg2)"></i><i style="background:var(--fg)"></i><i style="background:var(--dim)"></i><i style="background:var(--faint)"></i><i style="background:var(--acc)"></i><i style="background:var(--acc2)"></i><i style="background:var(--warn)"></i><i style="background:var(--bad)"></i><i style="background:var(--ok)"></i><i style="background:var(--you)"></i><i style="background:var(--sel)"></i>
+  </div>
+  <div class="tui" style="--bg:#272822;--bg2:#1e1f1c;--fg:#f8f8f2;--dim:#8f8a72;--faint:#49483e;--acc:#f92672;--acc2:#e6db74;--warn:#fd971f;--bad:#ff4060;--ok:#a6e22e;--you:#66d9ef;--sel:#3e3d32">
+    <div class="panes">
+      <div class="pane side"><span class="ttl">bots</span>
+        <div class="row sel"><span class="c-ok">●</span>Pluto</div>
+        <div class="row chat">Home</div>
+        <div class="row"><span class="c-warn">◐</span>Andromeda<span class="badge">1</span></div>
+        <div class="row"><span class="c-dim">○</span>Mercury</div>
+        <div class="row"><span class="c-dim">○</span>Comet</div>
+      </div>
+      <div class="pane focus"><span class="ttl">pluto · chat</span>
+        <div class="msg you"><div class="who">you</div><div class="txt">Is the garden plan ready?</div></div>
+        <div class="msg bot"><div class="who">pluto</div><div class="txt"><h4>## Status</h4>Tests pass. Run <code>go test ./...</code> first.</div></div>
+        <div class="need"><h5>⚑ NEEDS YOU · 1</h5><b>1</b> Ship it (recommended) <b>2</b> Not yet</div>
+        <div class="input"><span class="p">›</span><span class="c-dim">i to write…</span><span class="mode">NORMAL</span></div>
+      </div>
+    </div>
+    <div class="usage">
+      <span><span class="nm">Claude</span><span class="bar"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i><i></i><i></i></span><span class="pct">50%</span></span>
+      <span class="w"><span class="nm">Gemini</span><span class="bar w"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i></span><span class="pct">75%</span></span>
+      <span class="b"><span class="nm">Codex</span><span class="bar b"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i></span><span class="pct">95%</span></span>
+      <span class="upd">5h · 9m ago</span>
+    </div>
+    <div class="status"><span class="s">orca</span><span class="win">0:bots</span><span class="win on">1:chat*</span><span class="win">2:home</span><span class="r">^b prefix · ? help</span></div>
+  </div>
+</article>
+<article class="card" data-theme="rose-pine" data-border="rounded">
+  <header><b>Rosé Pine</b><code>theme = "rose-pine"</code></header>
+  <div class="meta">Terminal classics · MIT · rosepinetheme.com<br>fg 13.4:1 · dim 5.5:1 · acc 10.5:1 · border rounded</div>
+  <div class="sw" style="--bg:#191724;--bg2:#1f1d2e;--fg:#e0def4;--dim:#908caa;--faint:#403d52;--acc:#ebbcba;--acc2:#c4a7e7;--warn:#f6c177;--bad:#eb6f92;--ok:#9ccfd8;--you:#31a3c8;--sel:#26233a" title="bg bg2 fg dim faint acc acc2 warn bad ok you sel">
+    <i style="background:var(--bg)"></i><i style="background:var(--bg2)"></i><i style="background:var(--fg)"></i><i style="background:var(--dim)"></i><i style="background:var(--faint)"></i><i style="background:var(--acc)"></i><i style="background:var(--acc2)"></i><i style="background:var(--warn)"></i><i style="background:var(--bad)"></i><i style="background:var(--ok)"></i><i style="background:var(--you)"></i><i style="background:var(--sel)"></i>
+  </div>
+  <div class="tui" style="--bg:#191724;--bg2:#1f1d2e;--fg:#e0def4;--dim:#908caa;--faint:#403d52;--acc:#ebbcba;--acc2:#c4a7e7;--warn:#f6c177;--bad:#eb6f92;--ok:#9ccfd8;--you:#31a3c8;--sel:#26233a">
+    <div class="panes">
+      <div class="pane side"><span class="ttl">bots</span>
+        <div class="row sel"><span class="c-ok">●</span>Pluto</div>
+        <div class="row chat">Home</div>
+        <div class="row"><span class="c-warn">◐</span>Andromeda<span class="badge">1</span></div>
+        <div class="row"><span class="c-dim">○</span>Mercury</div>
+        <div class="row"><span class="c-dim">○</span>Comet</div>
+      </div>
+      <div class="pane focus"><span class="ttl">pluto · chat</span>
+        <div class="msg you"><div class="who">you</div><div class="txt">Is the garden plan ready?</div></div>
+        <div class="msg bot"><div class="who">pluto</div><div class="txt"><h4>## Status</h4>Tests pass. Run <code>go test ./...</code> first.</div></div>
+        <div class="need"><h5>⚑ NEEDS YOU · 1</h5><b>1</b> Ship it (recommended) <b>2</b> Not yet</div>
+        <div class="input"><span class="p">›</span><span class="c-dim">i to write…</span><span class="mode">NORMAL</span></div>
+      </div>
+    </div>
+    <div class="usage">
+      <span><span class="nm">Claude</span><span class="bar"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i><i></i><i></i></span><span class="pct">50%</span></span>
+      <span class="w"><span class="nm">Gemini</span><span class="bar w"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i></span><span class="pct">75%</span></span>
+      <span class="b"><span class="nm">Codex</span><span class="bar b"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i></span><span class="pct">95%</span></span>
+      <span class="upd">5h · 9m ago</span>
+    </div>
+    <div class="status"><span class="s">orca</span><span class="win">0:bots</span><span class="win on">1:chat*</span><span class="win">2:home</span><span class="r">^b prefix · ? help</span></div>
+  </div>
+</article>
+<article class="card" data-theme="everforest" data-border="rounded">
+  <header><b>Everforest</b><code>theme = "everforest"</code></header>
+  <div class="meta">Terminal classics · MIT · github.com/sainnhe/everforest<br>fg 7.4:1 · dim 3.8:1 · acc 6.2:1 · border rounded</div>
+  <div class="sw" style="--bg:#2d353b;--bg2:#232a2e;--fg:#d3c6aa;--dim:#859289;--faint:#475258;--acc:#a7c080;--acc2:#dbbc7f;--warn:#e69875;--bad:#e67e80;--ok:#83c092;--you:#7fbbb3;--sel:#3d484d" title="bg bg2 fg dim faint acc acc2 warn bad ok you sel">
+    <i style="background:var(--bg)"></i><i style="background:var(--bg2)"></i><i style="background:var(--fg)"></i><i style="background:var(--dim)"></i><i style="background:var(--faint)"></i><i style="background:var(--acc)"></i><i style="background:var(--acc2)"></i><i style="background:var(--warn)"></i><i style="background:var(--bad)"></i><i style="background:var(--ok)"></i><i style="background:var(--you)"></i><i style="background:var(--sel)"></i>
+  </div>
+  <div class="tui" style="--bg:#2d353b;--bg2:#232a2e;--fg:#d3c6aa;--dim:#859289;--faint:#475258;--acc:#a7c080;--acc2:#dbbc7f;--warn:#e69875;--bad:#e67e80;--ok:#83c092;--you:#7fbbb3;--sel:#3d484d">
+    <div class="panes">
+      <div class="pane side"><span class="ttl">bots</span>
+        <div class="row sel"><span class="c-ok">●</span>Pluto</div>
+        <div class="row chat">Home</div>
+        <div class="row"><span class="c-warn">◐</span>Andromeda<span class="badge">1</span></div>
+        <div class="row"><span class="c-dim">○</span>Mercury</div>
+        <div class="row"><span class="c-dim">○</span>Comet</div>
+      </div>
+      <div class="pane focus"><span class="ttl">pluto · chat</span>
+        <div class="msg you"><div class="who">you</div><div class="txt">Is the garden plan ready?</div></div>
+        <div class="msg bot"><div class="who">pluto</div><div class="txt"><h4>## Status</h4>Tests pass. Run <code>go test ./...</code> first.</div></div>
+        <div class="need"><h5>⚑ NEEDS YOU · 1</h5><b>1</b> Ship it (recommended) <b>2</b> Not yet</div>
+        <div class="input"><span class="p">›</span><span class="c-dim">i to write…</span><span class="mode">NORMAL</span></div>
+      </div>
+    </div>
+    <div class="usage">
+      <span><span class="nm">Claude</span><span class="bar"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i><i></i><i></i></span><span class="pct">50%</span></span>
+      <span class="w"><span class="nm">Gemini</span><span class="bar w"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i></span><span class="pct">75%</span></span>
+      <span class="b"><span class="nm">Codex</span><span class="bar b"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i></span><span class="pct">95%</span></span>
+      <span class="upd">5h · 9m ago</span>
+    </div>
+    <div class="status"><span class="s">orca</span><span class="win">0:bots</span><span class="win on">1:chat*</span><span class="win">2:home</span><span class="r">^b prefix · ? help</span></div>
+  </div>
+</article>
+<article class="card" data-theme="kanagawa" data-border="rounded">
+  <header><b>Kanagawa</b><code>theme = "kanagawa"</code></header>
+  <div class="meta">Terminal classics · MIT · github.com/rebelot/kanagawa.nvim<br>fg 11.3:1 · dim 3.3:1 · acc 5.9:1 · border rounded</div>
+  <div class="sw" style="--bg:#1f1f28;--bg2:#16161d;--fg:#dcd7ba;--dim:#727169;--faint:#363646;--acc:#7e9cd8;--acc2:#957fb8;--warn:#ff9e3b;--bad:#e46876;--ok:#98bb6c;--you:#7fb4ca;--sel:#223249" title="bg bg2 fg dim faint acc acc2 warn bad ok you sel">
+    <i style="background:var(--bg)"></i><i style="background:var(--bg2)"></i><i style="background:var(--fg)"></i><i style="background:var(--dim)"></i><i style="background:var(--faint)"></i><i style="background:var(--acc)"></i><i style="background:var(--acc2)"></i><i style="background:var(--warn)"></i><i style="background:var(--bad)"></i><i style="background:var(--ok)"></i><i style="background:var(--you)"></i><i style="background:var(--sel)"></i>
+  </div>
+  <div class="tui" style="--bg:#1f1f28;--bg2:#16161d;--fg:#dcd7ba;--dim:#727169;--faint:#363646;--acc:#7e9cd8;--acc2:#957fb8;--warn:#ff9e3b;--bad:#e46876;--ok:#98bb6c;--you:#7fb4ca;--sel:#223249">
+    <div class="panes">
+      <div class="pane side"><span class="ttl">bots</span>
+        <div class="row sel"><span class="c-ok">●</span>Pluto</div>
+        <div class="row chat">Home</div>
+        <div class="row"><span class="c-warn">◐</span>Andromeda<span class="badge">1</span></div>
+        <div class="row"><span class="c-dim">○</span>Mercury</div>
+        <div class="row"><span class="c-dim">○</span>Comet</div>
+      </div>
+      <div class="pane focus"><span class="ttl">pluto · chat</span>
+        <div class="msg you"><div class="who">you</div><div class="txt">Is the garden plan ready?</div></div>
+        <div class="msg bot"><div class="who">pluto</div><div class="txt"><h4>## Status</h4>Tests pass. Run <code>go test ./...</code> first.</div></div>
+        <div class="need"><h5>⚑ NEEDS YOU · 1</h5><b>1</b> Ship it (recommended) <b>2</b> Not yet</div>
+        <div class="input"><span class="p">›</span><span class="c-dim">i to write…</span><span class="mode">NORMAL</span></div>
+      </div>
+    </div>
+    <div class="usage">
+      <span><span class="nm">Claude</span><span class="bar"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i><i></i><i></i></span><span class="pct">50%</span></span>
+      <span class="w"><span class="nm">Gemini</span><span class="bar w"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i></span><span class="pct">75%</span></span>
+      <span class="b"><span class="nm">Codex</span><span class="bar b"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i></span><span class="pct">95%</span></span>
+      <span class="upd">5h · 9m ago</span>
+    </div>
+    <div class="status"><span class="s">orca</span><span class="win">0:bots</span><span class="win on">1:chat*</span><span class="win">2:home</span><span class="r">^b prefix · ? help</span></div>
+  </div>
+</article>
+<article class="card" data-theme="catppuccin-latte" data-border="rounded">
+  <header><b>Catppuccin Latte</b><code>theme = "catppuccin-latte"</code></header>
+  <div class="meta">Terminal classics · MIT · catppuccin.com<br>fg 7.1:1 · dim 4.4:1 · acc 4.8:1 · border rounded</div>
+  <div class="sw" style="--bg:#eff1f5;--bg2:#e6e9ef;--fg:#4c4f69;--dim:#6c6f85;--faint:#bcc0cc;--acc:#8839ef;--acc2:#179299;--warn:#fe640b;--bad:#d20f39;--ok:#40a02b;--you:#1e66f5;--sel:#dce0e8" title="bg bg2 fg dim faint acc acc2 warn bad ok you sel">
+    <i style="background:var(--bg)"></i><i style="background:var(--bg2)"></i><i style="background:var(--fg)"></i><i style="background:var(--dim)"></i><i style="background:var(--faint)"></i><i style="background:var(--acc)"></i><i style="background:var(--acc2)"></i><i style="background:var(--warn)"></i><i style="background:var(--bad)"></i><i style="background:var(--ok)"></i><i style="background:var(--you)"></i><i style="background:var(--sel)"></i>
+  </div>
+  <div class="tui" style="--bg:#eff1f5;--bg2:#e6e9ef;--fg:#4c4f69;--dim:#6c6f85;--faint:#bcc0cc;--acc:#8839ef;--acc2:#179299;--warn:#fe640b;--bad:#d20f39;--ok:#40a02b;--you:#1e66f5;--sel:#dce0e8">
+    <div class="panes">
+      <div class="pane side"><span class="ttl">bots</span>
+        <div class="row sel"><span class="c-ok">●</span>Pluto</div>
+        <div class="row chat">Home</div>
+        <div class="row"><span class="c-warn">◐</span>Andromeda<span class="badge">1</span></div>
+        <div class="row"><span class="c-dim">○</span>Mercury</div>
+        <div class="row"><span class="c-dim">○</span>Comet</div>
+      </div>
+      <div class="pane focus"><span class="ttl">pluto · chat</span>
+        <div class="msg you"><div class="who">you</div><div class="txt">Is the garden plan ready?</div></div>
+        <div class="msg bot"><div class="who">pluto</div><div class="txt"><h4>## Status</h4>Tests pass. Run <code>go test ./...</code> first.</div></div>
+        <div class="need"><h5>⚑ NEEDS YOU · 1</h5><b>1</b> Ship it (recommended) <b>2</b> Not yet</div>
+        <div class="input"><span class="p">›</span><span class="c-dim">i to write…</span><span class="mode">NORMAL</span></div>
+      </div>
+    </div>
+    <div class="usage">
+      <span><span class="nm">Claude</span><span class="bar"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i><i></i><i></i></span><span class="pct">50%</span></span>
+      <span class="w"><span class="nm">Gemini</span><span class="bar w"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i></span><span class="pct">75%</span></span>
+      <span class="b"><span class="nm">Codex</span><span class="bar b"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i></span><span class="pct">95%</span></span>
+      <span class="upd">5h · 9m ago</span>
+    </div>
+    <div class="status"><span class="s">orca</span><span class="win">0:bots</span><span class="win on">1:chat*</span><span class="win">2:home</span><span class="r">^b prefix · ? help</span></div>
+  </div>
+</article>
+</div>
+
+<h2>Hacker &amp; retro <small>· 9</small></h2>
+<div class="grid">
+<article class="card" data-theme="green-rain" data-border="ascii">
+  <header><b>Green Rain</b><code>theme = "green-rain"</code></header>
+  <div class="meta">Hacker &amp; retro · 0BSD (orca-tui) · orca-tui (original)<br>fg 16.1:1 · dim 5.8:1 · acc 15.4:1 · border ascii</div>
+  <div class="sw" style="--bg:#000000;--bg2:#041208;--fg:#5cff7f;--dim:#1f9a3e;--faint:#0d3a18;--acc:#00ff41;--acc2:#c4ffd2;--warn:#f2ff3a;--bad:#ff3b3b;--ok:#00c8ff;--you:#b6ffc7;--sel:#0a2a12" title="bg bg2 fg dim faint acc acc2 warn bad ok you sel">
+    <i style="background:var(--bg)"></i><i style="background:var(--bg2)"></i><i style="background:var(--fg)"></i><i style="background:var(--dim)"></i><i style="background:var(--faint)"></i><i style="background:var(--acc)"></i><i style="background:var(--acc2)"></i><i style="background:var(--warn)"></i><i style="background:var(--bad)"></i><i style="background:var(--ok)"></i><i style="background:var(--you)"></i><i style="background:var(--sel)"></i>
+  </div>
+  <div class="tui" style="--bg:#000000;--bg2:#041208;--fg:#5cff7f;--dim:#1f9a3e;--faint:#0d3a18;--acc:#00ff41;--acc2:#c4ffd2;--warn:#f2ff3a;--bad:#ff3b3b;--ok:#00c8ff;--you:#b6ffc7;--sel:#0a2a12">
+    <div class="panes">
+      <div class="pane side"><span class="ttl">bots</span>
+        <div class="row sel"><span class="c-ok">●</span>Pluto</div>
+        <div class="row chat">Home</div>
+        <div class="row"><span class="c-warn">◐</span>Andromeda<span class="badge">1</span></div>
+        <div class="row"><span class="c-dim">○</span>Mercury</div>
+        <div class="row"><span class="c-dim">○</span>Comet</div>
+      </div>
+      <div class="pane focus"><span class="ttl">pluto · chat</span>
+        <div class="msg you"><div class="who">you</div><div class="txt">Is the garden plan ready?</div></div>
+        <div class="msg bot"><div class="who">pluto</div><div class="txt"><h4>## Status</h4>Tests pass. Run <code>go test ./...</code> first.</div></div>
+        <div class="need"><h5>⚑ NEEDS YOU · 1</h5><b>1</b> Ship it (recommended) <b>2</b> Not yet</div>
+        <div class="input"><span class="p">›</span><span class="c-dim">i to write…</span><span class="mode">NORMAL</span></div>
+      </div>
+    </div>
+    <div class="usage">
+      <span><span class="nm">Claude</span><span class="bar"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i><i></i><i></i></span><span class="pct">50%</span></span>
+      <span class="w"><span class="nm">Gemini</span><span class="bar w"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i></span><span class="pct">75%</span></span>
+      <span class="b"><span class="nm">Codex</span><span class="bar b"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i></span><span class="pct">95%</span></span>
+      <span class="upd">5h · 9m ago</span>
+    </div>
+    <div class="status"><span class="s">orca</span><span class="win">0:bots</span><span class="win on">1:chat*</span><span class="win">2:home</span><span class="r">^b prefix · ? help</span></div>
+  </div>
+</article>
+<article class="card" data-theme="mainframe" data-border="ascii">
+  <header><b>Mainframe</b><code>theme = "mainframe"</code></header>
+  <div class="meta">Hacker &amp; retro · 0BSD (orca-tui) · orca-tui (original)<br>fg 12.5:1 · dim 5.9:1 · acc 17.0:1 · border ascii</div>
+  <div class="sw" style="--bg:#000000;--bg2:#0a100a;--fg:#33e633;--dim:#2f9a5a;--faint:#1a3a1a;--acc:#40ffff;--acc2:#ffffff;--warn:#ffff40;--bad:#ff4060;--ok:#a0ffa0;--you:#7aa0ff;--sel:#103010" title="bg bg2 fg dim faint acc acc2 warn bad ok you sel">
+    <i style="background:var(--bg)"></i><i style="background:var(--bg2)"></i><i style="background:var(--fg)"></i><i style="background:var(--dim)"></i><i style="background:var(--faint)"></i><i style="background:var(--acc)"></i><i style="background:var(--acc2)"></i><i style="background:var(--warn)"></i><i style="background:var(--bad)"></i><i style="background:var(--ok)"></i><i style="background:var(--you)"></i><i style="background:var(--sel)"></i>
+  </div>
+  <div class="tui" style="--bg:#000000;--bg2:#0a100a;--fg:#33e633;--dim:#2f9a5a;--faint:#1a3a1a;--acc:#40ffff;--acc2:#ffffff;--warn:#ffff40;--bad:#ff4060;--ok:#a0ffa0;--you:#7aa0ff;--sel:#103010">
+    <div class="panes">
+      <div class="pane side"><span class="ttl">bots</span>
+        <div class="row sel"><span class="c-ok">●</span>Pluto</div>
+        <div class="row chat">Home</div>
+        <div class="row"><span class="c-warn">◐</span>Andromeda<span class="badge">1</span></div>
+        <div class="row"><span class="c-dim">○</span>Mercury</div>
+        <div class="row"><span class="c-dim">○</span>Comet</div>
+      </div>
+      <div class="pane focus"><span class="ttl">pluto · chat</span>
+        <div class="msg you"><div class="who">you</div><div class="txt">Is the garden plan ready?</div></div>
+        <div class="msg bot"><div class="who">pluto</div><div class="txt"><h4>## Status</h4>Tests pass. Run <code>go test ./...</code> first.</div></div>
+        <div class="need"><h5>⚑ NEEDS YOU · 1</h5><b>1</b> Ship it (recommended) <b>2</b> Not yet</div>
+        <div class="input"><span class="p">›</span><span class="c-dim">i to write…</span><span class="mode">NORMAL</span></div>
+      </div>
+    </div>
+    <div class="usage">
+      <span><span class="nm">Claude</span><span class="bar"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i><i></i><i></i></span><span class="pct">50%</span></span>
+      <span class="w"><span class="nm">Gemini</span><span class="bar w"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i></span><span class="pct">75%</span></span>
+      <span class="b"><span class="nm">Codex</span><span class="bar b"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i></span><span class="pct">95%</span></span>
+      <span class="upd">5h · 9m ago</span>
+    </div>
+    <div class="status"><span class="s">orca</span><span class="win">0:bots</span><span class="win on">1:chat*</span><span class="win">2:home</span><span class="r">^b prefix · ? help</span></div>
+  </div>
+</article>
+<article class="card" data-theme="white-phosphor" data-border="ascii">
+  <header><b>White Phosphor</b><code>theme = "white-phosphor"</code></header>
+  <div class="meta">Hacker &amp; retro · 0BSD (orca-tui) · orca-tui (original)<br>fg 15.6:1 · dim 5.6:1 · acc 19.6:1 · border ascii</div>
+  <div class="sw" style="--bg:#0c0c0c;--bg2:#161616;--fg:#e6e6dc;--dim:#8a8a82;--faint:#34342f;--acc:#ffffff;--acc2:#c7d0d8;--warn:#ffd75f;--bad:#ff6b6b;--ok:#8fdc8f;--you:#a8c4ff;--sel:#262624" title="bg bg2 fg dim faint acc acc2 warn bad ok you sel">
+    <i style="background:var(--bg)"></i><i style="background:var(--bg2)"></i><i style="background:var(--fg)"></i><i style="background:var(--dim)"></i><i style="background:var(--faint)"></i><i style="background:var(--acc)"></i><i style="background:var(--acc2)"></i><i style="background:var(--warn)"></i><i style="background:var(--bad)"></i><i style="background:var(--ok)"></i><i style="background:var(--you)"></i><i style="background:var(--sel)"></i>
+  </div>
+  <div class="tui" style="--bg:#0c0c0c;--bg2:#161616;--fg:#e6e6dc;--dim:#8a8a82;--faint:#34342f;--acc:#ffffff;--acc2:#c7d0d8;--warn:#ffd75f;--bad:#ff6b6b;--ok:#8fdc8f;--you:#a8c4ff;--sel:#262624">
+    <div class="panes">
+      <div class="pane side"><span class="ttl">bots</span>
+        <div class="row sel"><span class="c-ok">●</span>Pluto</div>
+        <div class="row chat">Home</div>
+        <div class="row"><span class="c-warn">◐</span>Andromeda<span class="badge">1</span></div>
+        <div class="row"><span class="c-dim">○</span>Mercury</div>
+        <div class="row"><span class="c-dim">○</span>Comet</div>
+      </div>
+      <div class="pane focus"><span class="ttl">pluto · chat</span>
+        <div class="msg you"><div class="who">you</div><div class="txt">Is the garden plan ready?</div></div>
+        <div class="msg bot"><div class="who">pluto</div><div class="txt"><h4>## Status</h4>Tests pass. Run <code>go test ./...</code> first.</div></div>
+        <div class="need"><h5>⚑ NEEDS YOU · 1</h5><b>1</b> Ship it (recommended) <b>2</b> Not yet</div>
+        <div class="input"><span class="p">›</span><span class="c-dim">i to write…</span><span class="mode">NORMAL</span></div>
+      </div>
+    </div>
+    <div class="usage">
+      <span><span class="nm">Claude</span><span class="bar"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i><i></i><i></i></span><span class="pct">50%</span></span>
+      <span class="w"><span class="nm">Gemini</span><span class="bar w"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i></span><span class="pct">75%</span></span>
+      <span class="b"><span class="nm">Codex</span><span class="bar b"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i></span><span class="pct">95%</span></span>
+      <span class="upd">5h · 9m ago</span>
+    </div>
+    <div class="status"><span class="s">orca</span><span class="win">0:bots</span><span class="win on">1:chat*</span><span class="win">2:home</span><span class="r">^b prefix · ? help</span></div>
+  </div>
+</article>
+<article class="card" data-theme="amber-crt" data-border="ascii">
+  <header><b>Amber CRT</b><code>theme = "amber-crt"</code></header>
+  <div class="meta">Hacker &amp; retro · 0BSD (orca-tui) · orca-tui (original)<br>fg 10.6:1 · dim 4.3:1 · acc 12.9:1 · border ascii</div>
+  <div class="sw" style="--bg:#140b00;--bg2:#1e1200;--fg:#ffb000;--dim:#a06c00;--faint:#3d2600;--acc:#ffcc33;--acc2:#ffe0a0;--warn:#fff27a;--bad:#ff4466;--ok:#b8e05a;--you:#ffd8a8;--sel:#2e1c00" title="bg bg2 fg dim faint acc acc2 warn bad ok you sel">
+    <i style="background:var(--bg)"></i><i style="background:var(--bg2)"></i><i style="background:var(--fg)"></i><i style="background:var(--dim)"></i><i style="background:var(--faint)"></i><i style="background:var(--acc)"></i><i style="background:var(--acc2)"></i><i style="background:var(--warn)"></i><i style="background:var(--bad)"></i><i style="background:var(--ok)"></i><i style="background:var(--you)"></i><i style="background:var(--sel)"></i>
+  </div>
+  <div class="tui" style="--bg:#140b00;--bg2:#1e1200;--fg:#ffb000;--dim:#a06c00;--faint:#3d2600;--acc:#ffcc33;--acc2:#ffe0a0;--warn:#fff27a;--bad:#ff4466;--ok:#b8e05a;--you:#ffd8a8;--sel:#2e1c00">
+    <div class="panes">
+      <div class="pane side"><span class="ttl">bots</span>
+        <div class="row sel"><span class="c-ok">●</span>Pluto</div>
+        <div class="row chat">Home</div>
+        <div class="row"><span class="c-warn">◐</span>Andromeda<span class="badge">1</span></div>
+        <div class="row"><span class="c-dim">○</span>Mercury</div>
+        <div class="row"><span class="c-dim">○</span>Comet</div>
+      </div>
+      <div class="pane focus"><span class="ttl">pluto · chat</span>
+        <div class="msg you"><div class="who">you</div><div class="txt">Is the garden plan ready?</div></div>
+        <div class="msg bot"><div class="who">pluto</div><div class="txt"><h4>## Status</h4>Tests pass. Run <code>go test ./...</code> first.</div></div>
+        <div class="need"><h5>⚑ NEEDS YOU · 1</h5><b>1</b> Ship it (recommended) <b>2</b> Not yet</div>
+        <div class="input"><span class="p">›</span><span class="c-dim">i to write…</span><span class="mode">NORMAL</span></div>
+      </div>
+    </div>
+    <div class="usage">
+      <span><span class="nm">Claude</span><span class="bar"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i><i></i><i></i></span><span class="pct">50%</span></span>
+      <span class="w"><span class="nm">Gemini</span><span class="bar w"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i></span><span class="pct">75%</span></span>
+      <span class="b"><span class="nm">Codex</span><span class="bar b"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i></span><span class="pct">95%</span></span>
+      <span class="upd">5h · 9m ago</span>
+    </div>
+    <div class="status"><span class="s">orca</span><span class="win">0:bots</span><span class="win on">1:chat*</span><span class="win">2:home</span><span class="r">^b prefix · ? help</span></div>
+  </div>
+</article>
+<article class="card" data-theme="red-alert" data-border="thick">
+  <header><b>Red Alert</b><code>theme = "red-alert"</code></header>
+  <div class="meta">Hacker &amp; retro · 0BSD (orca-tui) · orca-tui (original)<br>fg 12.5:1 · dim 4.0:1 · acc 5.6:1 · border thick</div>
+  <div class="sw" style="--bg:#0d0000;--bg2:#180404;--fg:#ffb8b0;--dim:#b84a4a;--faint:#401010;--acc:#ff3030;--acc2:#ff8c42;--warn:#ffd23f;--bad:#ff2020;--ok:#7dff7a;--you:#ffd6e8;--sel:#2c0a0a" title="bg bg2 fg dim faint acc acc2 warn bad ok you sel">
+    <i style="background:var(--bg)"></i><i style="background:var(--bg2)"></i><i style="background:var(--fg)"></i><i style="background:var(--dim)"></i><i style="background:var(--faint)"></i><i style="background:var(--acc)"></i><i style="background:var(--acc2)"></i><i style="background:var(--warn)"></i><i style="background:var(--bad)"></i><i style="background:var(--ok)"></i><i style="background:var(--you)"></i><i style="background:var(--sel)"></i>
+  </div>
+  <div class="tui" style="--bg:#0d0000;--bg2:#180404;--fg:#ffb8b0;--dim:#b84a4a;--faint:#401010;--acc:#ff3030;--acc2:#ff8c42;--warn:#ffd23f;--bad:#ff2020;--ok:#7dff7a;--you:#ffd6e8;--sel:#2c0a0a">
+    <div class="panes">
+      <div class="pane side"><span class="ttl">bots</span>
+        <div class="row sel"><span class="c-ok">●</span>Pluto</div>
+        <div class="row chat">Home</div>
+        <div class="row"><span class="c-warn">◐</span>Andromeda<span class="badge">1</span></div>
+        <div class="row"><span class="c-dim">○</span>Mercury</div>
+        <div class="row"><span class="c-dim">○</span>Comet</div>
+      </div>
+      <div class="pane focus"><span class="ttl">pluto · chat</span>
+        <div class="msg you"><div class="who">you</div><div class="txt">Is the garden plan ready?</div></div>
+        <div class="msg bot"><div class="who">pluto</div><div class="txt"><h4>## Status</h4>Tests pass. Run <code>go test ./...</code> first.</div></div>
+        <div class="need"><h5>⚑ NEEDS YOU · 1</h5><b>1</b> Ship it (recommended) <b>2</b> Not yet</div>
+        <div class="input"><span class="p">›</span><span class="c-dim">i to write…</span><span class="mode">NORMAL</span></div>
+      </div>
+    </div>
+    <div class="usage">
+      <span><span class="nm">Claude</span><span class="bar"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i><i></i><i></i></span><span class="pct">50%</span></span>
+      <span class="w"><span class="nm">Gemini</span><span class="bar w"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i></span><span class="pct">75%</span></span>
+      <span class="b"><span class="nm">Codex</span><span class="bar b"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i></span><span class="pct">95%</span></span>
+      <span class="upd">5h · 9m ago</span>
+    </div>
+    <div class="status"><span class="s">orca</span><span class="win">0:bots</span><span class="win on">1:chat*</span><span class="win">2:home</span><span class="r">^b prefix · ? help</span></div>
+  </div>
+</article>
+<article class="card" data-theme="cyber-neon" data-border="double">
+  <header><b>Cyber Neon</b><code>theme = "cyber-neon"</code></header>
+  <div class="meta">Hacker &amp; retro · 0BSD (orca-tui) · orca-tui (original)<br>fg 16.2:1 · dim 5.6:1 · acc 6.3:1 · border double</div>
+  <div class="sw" style="--bg:#0a0612;--bg2:#120a1f;--fg:#e2e6ff;--dim:#8a80b4;--faint:#2a1f45;--acc:#ff2bd6;--acc2:#00f0ff;--warn:#fcee0a;--bad:#ff3860;--ok:#39ff88;--you:#00f0ff;--sel:#22143c" title="bg bg2 fg dim faint acc acc2 warn bad ok you sel">
+    <i style="background:var(--bg)"></i><i style="background:var(--bg2)"></i><i style="background:var(--fg)"></i><i style="background:var(--dim)"></i><i style="background:var(--faint)"></i><i style="background:var(--acc)"></i><i style="background:var(--acc2)"></i><i style="background:var(--warn)"></i><i style="background:var(--bad)"></i><i style="background:var(--ok)"></i><i style="background:var(--you)"></i><i style="background:var(--sel)"></i>
+  </div>
+  <div class="tui" style="--bg:#0a0612;--bg2:#120a1f;--fg:#e2e6ff;--dim:#8a80b4;--faint:#2a1f45;--acc:#ff2bd6;--acc2:#00f0ff;--warn:#fcee0a;--bad:#ff3860;--ok:#39ff88;--you:#00f0ff;--sel:#22143c">
+    <div class="panes">
+      <div class="pane side"><span class="ttl">bots</span>
+        <div class="row sel"><span class="c-ok">●</span>Pluto</div>
+        <div class="row chat">Home</div>
+        <div class="row"><span class="c-warn">◐</span>Andromeda<span class="badge">1</span></div>
+        <div class="row"><span class="c-dim">○</span>Mercury</div>
+        <div class="row"><span class="c-dim">○</span>Comet</div>
+      </div>
+      <div class="pane focus"><span class="ttl">pluto · chat</span>
+        <div class="msg you"><div class="who">you</div><div class="txt">Is the garden plan ready?</div></div>
+        <div class="msg bot"><div class="who">pluto</div><div class="txt"><h4>## Status</h4>Tests pass. Run <code>go test ./...</code> first.</div></div>
+        <div class="need"><h5>⚑ NEEDS YOU · 1</h5><b>1</b> Ship it (recommended) <b>2</b> Not yet</div>
+        <div class="input"><span class="p">›</span><span class="c-dim">i to write…</span><span class="mode">NORMAL</span></div>
+      </div>
+    </div>
+    <div class="usage">
+      <span><span class="nm">Claude</span><span class="bar"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i><i></i><i></i></span><span class="pct">50%</span></span>
+      <span class="w"><span class="nm">Gemini</span><span class="bar w"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i></span><span class="pct">75%</span></span>
+      <span class="b"><span class="nm">Codex</span><span class="bar b"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i></span><span class="pct">95%</span></span>
+      <span class="upd">5h · 9m ago</span>
+    </div>
+    <div class="status"><span class="s">orca</span><span class="win">0:bots</span><span class="win on">1:chat*</span><span class="win">2:home</span><span class="r">^b prefix · ? help</span></div>
+  </div>
+</article>
+<article class="card" data-theme="synthwave" data-border="double">
+  <header><b>Synthwave</b><code>theme = "synthwave"</code></header>
+  <div class="meta">Hacker &amp; retro · 0BSD (orca-tui) · orca-tui (original)<br>fg 15.3:1 · dim 5.7:1 · acc 6.3:1 · border double</div>
+  <div class="sw" style="--bg:#1b1035;--bg2:#241547;--fg:#f4e9ff;--dim:#9d86c9;--faint:#3b2a66;--acc:#ff4fd8;--acc2:#c792ff;--warn:#ffcc4d;--bad:#ff4f6d;--ok:#72f1b8;--you:#36f9f6;--sel:#33205e" title="bg bg2 fg dim faint acc acc2 warn bad ok you sel">
+    <i style="background:var(--bg)"></i><i style="background:var(--bg2)"></i><i style="background:var(--fg)"></i><i style="background:var(--dim)"></i><i style="background:var(--faint)"></i><i style="background:var(--acc)"></i><i style="background:var(--acc2)"></i><i style="background:var(--warn)"></i><i style="background:var(--bad)"></i><i style="background:var(--ok)"></i><i style="background:var(--you)"></i><i style="background:var(--sel)"></i>
+  </div>
+  <div class="tui" style="--bg:#1b1035;--bg2:#241547;--fg:#f4e9ff;--dim:#9d86c9;--faint:#3b2a66;--acc:#ff4fd8;--acc2:#c792ff;--warn:#ffcc4d;--bad:#ff4f6d;--ok:#72f1b8;--you:#36f9f6;--sel:#33205e">
+    <div class="panes">
+      <div class="pane side"><span class="ttl">bots</span>
+        <div class="row sel"><span class="c-ok">●</span>Pluto</div>
+        <div class="row chat">Home</div>
+        <div class="row"><span class="c-warn">◐</span>Andromeda<span class="badge">1</span></div>
+        <div class="row"><span class="c-dim">○</span>Mercury</div>
+        <div class="row"><span class="c-dim">○</span>Comet</div>
+      </div>
+      <div class="pane focus"><span class="ttl">pluto · chat</span>
+        <div class="msg you"><div class="who">you</div><div class="txt">Is the garden plan ready?</div></div>
+        <div class="msg bot"><div class="who">pluto</div><div class="txt"><h4>## Status</h4>Tests pass. Run <code>go test ./...</code> first.</div></div>
+        <div class="need"><h5>⚑ NEEDS YOU · 1</h5><b>1</b> Ship it (recommended) <b>2</b> Not yet</div>
+        <div class="input"><span class="p">›</span><span class="c-dim">i to write…</span><span class="mode">NORMAL</span></div>
+      </div>
+    </div>
+    <div class="usage">
+      <span><span class="nm">Claude</span><span class="bar"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i><i></i><i></i></span><span class="pct">50%</span></span>
+      <span class="w"><span class="nm">Gemini</span><span class="bar w"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i></span><span class="pct">75%</span></span>
+      <span class="b"><span class="nm">Codex</span><span class="bar b"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i></span><span class="pct">95%</span></span>
+      <span class="upd">5h · 9m ago</span>
+    </div>
+    <div class="status"><span class="s">orca</span><span class="win">0:bots</span><span class="win on">1:chat*</span><span class="win">2:home</span><span class="r">^b prefix · ? help</span></div>
+  </div>
+</article>
+<article class="card" data-theme="retro-blue" data-border="double">
+  <header><b>Retro Blue</b><code>theme = "retro-blue"</code></header>
+  <div class="meta">Hacker &amp; retro · 0BSD (orca-tui) · orca-tui (original)<br>fg 9.7:1 · dim 5.2:1 · acc 13.7:1 · border double</div>
+  <div class="sw" style="--bg:#1d1f7a;--bg2:#262a94;--fg:#d4d6ff;--dim:#9498e6;--faint:#3f44b4;--acc:#ffffff;--acc2:#7ef0ff;--warn:#ffe066;--bad:#ff9090;--ok:#8cff8c;--you:#ffc8ff;--sel:#363bab" title="bg bg2 fg dim faint acc acc2 warn bad ok you sel">
+    <i style="background:var(--bg)"></i><i style="background:var(--bg2)"></i><i style="background:var(--fg)"></i><i style="background:var(--dim)"></i><i style="background:var(--faint)"></i><i style="background:var(--acc)"></i><i style="background:var(--acc2)"></i><i style="background:var(--warn)"></i><i style="background:var(--bad)"></i><i style="background:var(--ok)"></i><i style="background:var(--you)"></i><i style="background:var(--sel)"></i>
+  </div>
+  <div class="tui" style="--bg:#1d1f7a;--bg2:#262a94;--fg:#d4d6ff;--dim:#9498e6;--faint:#3f44b4;--acc:#ffffff;--acc2:#7ef0ff;--warn:#ffe066;--bad:#ff9090;--ok:#8cff8c;--you:#ffc8ff;--sel:#363bab">
+    <div class="panes">
+      <div class="pane side"><span class="ttl">bots</span>
+        <div class="row sel"><span class="c-ok">●</span>Pluto</div>
+        <div class="row chat">Home</div>
+        <div class="row"><span class="c-warn">◐</span>Andromeda<span class="badge">1</span></div>
+        <div class="row"><span class="c-dim">○</span>Mercury</div>
+        <div class="row"><span class="c-dim">○</span>Comet</div>
+      </div>
+      <div class="pane focus"><span class="ttl">pluto · chat</span>
+        <div class="msg you"><div class="who">you</div><div class="txt">Is the garden plan ready?</div></div>
+        <div class="msg bot"><div class="who">pluto</div><div class="txt"><h4>## Status</h4>Tests pass. Run <code>go test ./...</code> first.</div></div>
+        <div class="need"><h5>⚑ NEEDS YOU · 1</h5><b>1</b> Ship it (recommended) <b>2</b> Not yet</div>
+        <div class="input"><span class="p">›</span><span class="c-dim">i to write…</span><span class="mode">NORMAL</span></div>
+      </div>
+    </div>
+    <div class="usage">
+      <span><span class="nm">Claude</span><span class="bar"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i><i></i><i></i></span><span class="pct">50%</span></span>
+      <span class="w"><span class="nm">Gemini</span><span class="bar w"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i></span><span class="pct">75%</span></span>
+      <span class="b"><span class="nm">Codex</span><span class="bar b"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i></span><span class="pct">95%</span></span>
+      <span class="upd">5h · 9m ago</span>
+    </div>
+    <div class="status"><span class="s">orca</span><span class="win">0:bots</span><span class="win on">1:chat*</span><span class="win">2:home</span><span class="r">^b prefix · ? help</span></div>
+  </div>
+</article>
+<article class="card" data-theme="wasteland" data-border="ascii">
+  <header><b>Wasteland</b><code>theme = "wasteland"</code></header>
+  <div class="meta">Hacker &amp; retro · 0BSD (orca-tui) · orca-tui (original)<br>fg 13.6:1 · dim 5.5:1 · acc 14.0:1 · border ascii</div>
+  <div class="sw" style="--bg:#0b1608;--bg2:#122110;--fg:#9ff27a;--dim:#5f9a48;--faint:#24401c;--acc:#5aff3c;--acc2:#e0ffb0;--warn:#ffd84a;--bad:#ff6a4a;--ok:#40e0c0;--you:#e8ffcc;--sel:#1c3318" title="bg bg2 fg dim faint acc acc2 warn bad ok you sel">
+    <i style="background:var(--bg)"></i><i style="background:var(--bg2)"></i><i style="background:var(--fg)"></i><i style="background:var(--dim)"></i><i style="background:var(--faint)"></i><i style="background:var(--acc)"></i><i style="background:var(--acc2)"></i><i style="background:var(--warn)"></i><i style="background:var(--bad)"></i><i style="background:var(--ok)"></i><i style="background:var(--you)"></i><i style="background:var(--sel)"></i>
+  </div>
+  <div class="tui" style="--bg:#0b1608;--bg2:#122110;--fg:#9ff27a;--dim:#5f9a48;--faint:#24401c;--acc:#5aff3c;--acc2:#e0ffb0;--warn:#ffd84a;--bad:#ff6a4a;--ok:#40e0c0;--you:#e8ffcc;--sel:#1c3318">
+    <div class="panes">
+      <div class="pane side"><span class="ttl">bots</span>
+        <div class="row sel"><span class="c-ok">●</span>Pluto</div>
+        <div class="row chat">Home</div>
+        <div class="row"><span class="c-warn">◐</span>Andromeda<span class="badge">1</span></div>
+        <div class="row"><span class="c-dim">○</span>Mercury</div>
+        <div class="row"><span class="c-dim">○</span>Comet</div>
+      </div>
+      <div class="pane focus"><span class="ttl">pluto · chat</span>
+        <div class="msg you"><div class="who">you</div><div class="txt">Is the garden plan ready?</div></div>
+        <div class="msg bot"><div class="who">pluto</div><div class="txt"><h4>## Status</h4>Tests pass. Run <code>go test ./...</code> first.</div></div>
+        <div class="need"><h5>⚑ NEEDS YOU · 1</h5><b>1</b> Ship it (recommended) <b>2</b> Not yet</div>
+        <div class="input"><span class="p">›</span><span class="c-dim">i to write…</span><span class="mode">NORMAL</span></div>
+      </div>
+    </div>
+    <div class="usage">
+      <span><span class="nm">Claude</span><span class="bar"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i><i></i><i></i></span><span class="pct">50%</span></span>
+      <span class="w"><span class="nm">Gemini</span><span class="bar w"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i></span><span class="pct">75%</span></span>
+      <span class="b"><span class="nm">Codex</span><span class="bar b"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i></span><span class="pct">95%</span></span>
+      <span class="upd">5h · 9m ago</span>
+    </div>
+    <div class="status"><span class="s">orca</span><span class="win">0:bots</span><span class="win on">1:chat*</span><span class="win">2:home</span><span class="r">^b prefix · ? help</span></div>
+  </div>
+</article>
+</div>
+
+<h2>Minimal <small>· 3</small></h2>
+<div class="grid">
+<article class="card" data-theme="mono-gray" data-border="straight">
+  <header><b>Mono Gray</b><code>theme = "mono-gray"</code></header>
+  <div class="meta">Minimal · 0BSD (orca-tui) · orca-tui (original)<br>fg 11.0:1 · dim 4.9:1 · acc 17.0:1 · border straight</div>
+  <div class="sw" style="--bg:#1c1c1c;--bg2:#242424;--fg:#d0d0d0;--dim:#8a8a8a;--faint:#3a3a3a;--acc:#ffffff;--acc2:#b8b8b8;--warn:#d9c27a;--bad:#e08080;--ok:#8cc08c;--you:#a8b8c8;--sel:#323232" title="bg bg2 fg dim faint acc acc2 warn bad ok you sel">
+    <i style="background:var(--bg)"></i><i style="background:var(--bg2)"></i><i style="background:var(--fg)"></i><i style="background:var(--dim)"></i><i style="background:var(--faint)"></i><i style="background:var(--acc)"></i><i style="background:var(--acc2)"></i><i style="background:var(--warn)"></i><i style="background:var(--bad)"></i><i style="background:var(--ok)"></i><i style="background:var(--you)"></i><i style="background:var(--sel)"></i>
+  </div>
+  <div class="tui" style="--bg:#1c1c1c;--bg2:#242424;--fg:#d0d0d0;--dim:#8a8a8a;--faint:#3a3a3a;--acc:#ffffff;--acc2:#b8b8b8;--warn:#d9c27a;--bad:#e08080;--ok:#8cc08c;--you:#a8b8c8;--sel:#323232">
+    <div class="panes">
+      <div class="pane side"><span class="ttl">bots</span>
+        <div class="row sel"><span class="c-ok">●</span>Pluto</div>
+        <div class="row chat">Home</div>
+        <div class="row"><span class="c-warn">◐</span>Andromeda<span class="badge">1</span></div>
+        <div class="row"><span class="c-dim">○</span>Mercury</div>
+        <div class="row"><span class="c-dim">○</span>Comet</div>
+      </div>
+      <div class="pane focus"><span class="ttl">pluto · chat</span>
+        <div class="msg you"><div class="who">you</div><div class="txt">Is the garden plan ready?</div></div>
+        <div class="msg bot"><div class="who">pluto</div><div class="txt"><h4>## Status</h4>Tests pass. Run <code>go test ./...</code> first.</div></div>
+        <div class="need"><h5>⚑ NEEDS YOU · 1</h5><b>1</b> Ship it (recommended) <b>2</b> Not yet</div>
+        <div class="input"><span class="p">›</span><span class="c-dim">i to write…</span><span class="mode">NORMAL</span></div>
+      </div>
+    </div>
+    <div class="usage">
+      <span><span class="nm">Claude</span><span class="bar"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i><i></i><i></i></span><span class="pct">50%</span></span>
+      <span class="w"><span class="nm">Gemini</span><span class="bar w"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i></span><span class="pct">75%</span></span>
+      <span class="b"><span class="nm">Codex</span><span class="bar b"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i></span><span class="pct">95%</span></span>
+      <span class="upd">5h · 9m ago</span>
+    </div>
+    <div class="status"><span class="s">orca</span><span class="win">0:bots</span><span class="win on">1:chat*</span><span class="win">2:home</span><span class="r">^b prefix · ? help</span></div>
+  </div>
+</article>
+<article class="card" data-theme="high-contrast" data-border="thick">
+  <header><b>High Contrast</b><code>theme = "high-contrast"</code></header>
+  <div class="meta">Minimal · 0BSD (orca-tui) · orca-tui (original)<br>fg 21.0:1 · dim 12.6:1 · acc 19.6:1 · border thick</div>
+  <div class="sw" style="--bg:#000000;--bg2:#141414;--fg:#ffffff;--dim:#c8c8c8;--faint:#808080;--acc:#ffff00;--acc2:#00ffff;--warn:#ff9f1a;--bad:#ff6060;--ok:#00ff66;--you:#80d0ff;--sel:#1f3a7a" title="bg bg2 fg dim faint acc acc2 warn bad ok you sel">
+    <i style="background:var(--bg)"></i><i style="background:var(--bg2)"></i><i style="background:var(--fg)"></i><i style="background:var(--dim)"></i><i style="background:var(--faint)"></i><i style="background:var(--acc)"></i><i style="background:var(--acc2)"></i><i style="background:var(--warn)"></i><i style="background:var(--bad)"></i><i style="background:var(--ok)"></i><i style="background:var(--you)"></i><i style="background:var(--sel)"></i>
+  </div>
+  <div class="tui" style="--bg:#000000;--bg2:#141414;--fg:#ffffff;--dim:#c8c8c8;--faint:#808080;--acc:#ffff00;--acc2:#00ffff;--warn:#ff9f1a;--bad:#ff6060;--ok:#00ff66;--you:#80d0ff;--sel:#1f3a7a">
+    <div class="panes">
+      <div class="pane side"><span class="ttl">bots</span>
+        <div class="row sel"><span class="c-ok">●</span>Pluto</div>
+        <div class="row chat">Home</div>
+        <div class="row"><span class="c-warn">◐</span>Andromeda<span class="badge">1</span></div>
+        <div class="row"><span class="c-dim">○</span>Mercury</div>
+        <div class="row"><span class="c-dim">○</span>Comet</div>
+      </div>
+      <div class="pane focus"><span class="ttl">pluto · chat</span>
+        <div class="msg you"><div class="who">you</div><div class="txt">Is the garden plan ready?</div></div>
+        <div class="msg bot"><div class="who">pluto</div><div class="txt"><h4>## Status</h4>Tests pass. Run <code>go test ./...</code> first.</div></div>
+        <div class="need"><h5>⚑ NEEDS YOU · 1</h5><b>1</b> Ship it (recommended) <b>2</b> Not yet</div>
+        <div class="input"><span class="p">›</span><span class="c-dim">i to write…</span><span class="mode">NORMAL</span></div>
+      </div>
+    </div>
+    <div class="usage">
+      <span><span class="nm">Claude</span><span class="bar"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i><i></i><i></i></span><span class="pct">50%</span></span>
+      <span class="w"><span class="nm">Gemini</span><span class="bar w"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i></span><span class="pct">75%</span></span>
+      <span class="b"><span class="nm">Codex</span><span class="bar b"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i></span><span class="pct">95%</span></span>
+      <span class="upd">5h · 9m ago</span>
+    </div>
+    <div class="status"><span class="s">orca</span><span class="win">0:bots</span><span class="win on">1:chat*</span><span class="win">2:home</span><span class="r">^b prefix · ? help</span></div>
+  </div>
+</article>
+<article class="card" data-theme="night" data-border="rounded">
+  <header><b>Night</b><code>theme = "night"</code></header>
+  <div class="meta">Minimal · 0BSD (orca-tui) · orca-tui (original)<br>fg 7.1:1 · dim 3.5:1 · acc 6.4:1 · border rounded</div>
+  <div class="sw" style="--bg:#0f1012;--bg2:#15161a;--fg:#a39d90;--dim:#6e695f;--faint:#26272b;--acc:#c08a5a;--acc2:#a8a070;--warn:#cfa950;--bad:#c86a62;--ok:#7fa860;--you:#b8a8c0;--sel:#1f2024" title="bg bg2 fg dim faint acc acc2 warn bad ok you sel">
+    <i style="background:var(--bg)"></i><i style="background:var(--bg2)"></i><i style="background:var(--fg)"></i><i style="background:var(--dim)"></i><i style="background:var(--faint)"></i><i style="background:var(--acc)"></i><i style="background:var(--acc2)"></i><i style="background:var(--warn)"></i><i style="background:var(--bad)"></i><i style="background:var(--ok)"></i><i style="background:var(--you)"></i><i style="background:var(--sel)"></i>
+  </div>
+  <div class="tui" style="--bg:#0f1012;--bg2:#15161a;--fg:#a39d90;--dim:#6e695f;--faint:#26272b;--acc:#c08a5a;--acc2:#a8a070;--warn:#cfa950;--bad:#c86a62;--ok:#7fa860;--you:#b8a8c0;--sel:#1f2024">
+    <div class="panes">
+      <div class="pane side"><span class="ttl">bots</span>
+        <div class="row sel"><span class="c-ok">●</span>Pluto</div>
+        <div class="row chat">Home</div>
+        <div class="row"><span class="c-warn">◐</span>Andromeda<span class="badge">1</span></div>
+        <div class="row"><span class="c-dim">○</span>Mercury</div>
+        <div class="row"><span class="c-dim">○</span>Comet</div>
+      </div>
+      <div class="pane focus"><span class="ttl">pluto · chat</span>
+        <div class="msg you"><div class="who">you</div><div class="txt">Is the garden plan ready?</div></div>
+        <div class="msg bot"><div class="who">pluto</div><div class="txt"><h4>## Status</h4>Tests pass. Run <code>go test ./...</code> first.</div></div>
+        <div class="need"><h5>⚑ NEEDS YOU · 1</h5><b>1</b> Ship it (recommended) <b>2</b> Not yet</div>
+        <div class="input"><span class="p">›</span><span class="c-dim">i to write…</span><span class="mode">NORMAL</span></div>
+      </div>
+    </div>
+    <div class="usage">
+      <span><span class="nm">Claude</span><span class="bar"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i><i></i><i></i></span><span class="pct">50%</span></span>
+      <span class="w"><span class="nm">Gemini</span><span class="bar w"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i></span><span class="pct">75%</span></span>
+      <span class="b"><span class="nm">Codex</span><span class="bar b"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i></span><span class="pct">95%</span></span>
+      <span class="upd">5h · 9m ago</span>
+    </div>
+    <div class="status"><span class="s">orca</span><span class="win">0:bots</span><span class="win on">1:chat*</span><span class="win">2:home</span><span class="r">^b prefix · ? help</span></div>
+  </div>
+</article>
+</div>
+
+<p class="lead" style="margin-top:32px">Generated from internal/theme by <code>go run ./internal/theme/cmd/gallery</code>. Do not edit by hand.</p>
+</body>
+</html>

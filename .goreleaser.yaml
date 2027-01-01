@@ -1,0 +1,74 @@
+# yaml-language-server: $schema=https://goreleaser.com/static/schema.json
+# Release build: run by .github/workflows/release.yml when a v* tag is pushed.
+# Check locally with `make release-check` and `make snapshot`.
+version: 2
+
+project_name: orca-tui
+
+before:
+  hooks:
+    # The licenses of the Go standard library and of every linked module,
+    # generated from the build graph so it follows go.mod.
+    - sh scripts/third-party-notices.sh build/THIRD_PARTY_NOTICES
+
+builds:
+  - id: orca-tui
+    main: ./cmd/orca-tui
+    binary: orca-tui
+    env:
+      - CGO_ENABLED=0
+    # Windows is left out: the app needs Unix sockets, a PTY and termios
+    # (internal/orca and internal/localterm do not build for it).
+    goos: [darwin, linux]
+    goarch: [amd64, arm64]
+    flags:
+      - -trimpath
+    # The tag is the only source of the version (see cmd/orca-tui/version.go).
+    # The commit date, not the build time, keeps builds reproducible.
+    ldflags:
+      - -s -w -X main.version={{ .Version }} -X main.commit={{ .FullCommit }} -X main.date={{ .CommitDate }}
+    mod_timestamp: "{{ .CommitTimestamp }}"
+
+archives:
+  - formats: [tar.gz]
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    # Fixed owner, group and times: nothing of the machine that builds the
+    # archive (user name, file dates) ends up in it.
+    builds_info:
+      owner: root
+      group: root
+      mtime: "{{ .CommitDate }}"
+    files:
+      - src: LICENSE
+        info: &file_info
+          owner: root
+          group: root
+          mode: 0644
+          mtime: "{{ .CommitDate }}"
+      - src: README.md
+        info: *file_info
+      - src: CHANGELOG.md
+        info: *file_info
+      - src: build/THIRD_PARTY_NOTICES
+        strip_parent: true
+        info: *file_info
+
+checksum:
+  name_template: checksums.txt
+  algorithm: sha256
+
+snapshot:
+  version_template: "{{ incpatch .Version }}-snapshot.{{ .ShortCommit }}"
+
+# Release notes come from CHANGELOG.md (scripts/release-notes.sh, passed with
+# --release-notes), not from the commit log.
+changelog:
+  disable: true
+
+release:
+  github:
+    owner: marksabbath
+    name: orca-tui
+  # A tag with a pre-release suffix (v0.2.0-rc.1) is published as a pre-release.
+  prerelease: auto
+  name_template: "v{{ .Version }}"

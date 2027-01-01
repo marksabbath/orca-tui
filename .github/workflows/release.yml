@@ -1,0 +1,57 @@
+name: Release
+
+# Pushing an annotated SemVer tag (v0.1.0, or v0.2.0-rc.1 for a pre-release)
+# runs the CI checks, then builds the binaries, checksums and the GitHub
+# Release with the notes of that version from CHANGELOG.md.
+on:
+  push:
+    tags: ['v*']
+
+permissions: {}
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    name: CI
+    uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
+
+  release:
+    name: Publish
+    needs: ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write # create the release and upload its assets
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      # checkout can leave the pushed tag as a lightweight one; fetch it as is.
+      - name: Fetch tags
+        run: git fetch --force --tags origin
+      - name: Check the tag and take the release notes from CHANGELOG.md
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          if [ "$(git cat-file -t "refs/tags/$TAG")" != tag ]; then
+            echo "::error::$TAG is a lightweight tag; push an annotated one (git tag -a $TAG -m ...)"
+            exit 1
+          fi
+          scripts/release-notes.sh "$TAG" > "$RUNNER_TEMP/release-notes.md"
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: stable
+          cache: false # no cache restored into a release build
+      - uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
+        with:
+          distribution: goreleaser
+          version: v2.20.7
+          args: release --clean --release-notes ${{ runner.temp }}/release-notes.md
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
