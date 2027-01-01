@@ -30,7 +30,7 @@ Orca keeps running when you quit. The TUI is a second window onto the same runti
 
 Requirements: macOS or Linux with Orca running on the same machine (tested on Orca 1.4.313 on macOS), and a Nerd Font in the terminal for the provider icons (optional, see `nerd_font`). Building from source needs Go 1.26+ (`brew install go`).
 
-**Release binaries** (available from the first release, v0.1.0, on): download the archive for your system from [GitHub Releases](https://github.com/marksabbath/orca-tui/releases) (`darwin` for macOS or `linux`, `arm64` or `amd64`), check it against `checksums.txt`, unpack it and put `orca-tui` on your `PATH`:
+**Release binaries** (from v0.1.1, the first release with binaries; v0.1.0 is a tag without a release): download the archive for your system from [GitHub Releases](https://github.com/marksabbath/orca-tui/releases) (`darwin` for macOS or `linux`, `arm64` or `amd64`), check it against `checksums.txt`, unpack it and put `orca-tui` on your `PATH`:
 
 ```sh
 shasum -a 256 -c checksums.txt --ignore-missing
@@ -39,13 +39,13 @@ tar xzf orca-tui_<version>_darwin_arm64.tar.gz
 
 A binary downloaded with a browser may be quarantined by macOS Gatekeeper (it is not signed): `xattr -d com.apple.quarantine orca-tui`.
 
-**With Go** (also from v0.1.0 on, once the code and the tag are on GitHub):
+**With Go:**
 
 ```sh
 go install github.com/marksabbath/orca-tui/cmd/orca-tui@latest
 ```
 
-**From a clone** (works today):
+**From a clone:**
 
 ```sh
 go run ./cmd/orca-tui                 # interactive
@@ -53,7 +53,7 @@ go build -o orca-tui ./cmd/orca-tui   # binary
 go install ./cmd/orca-tui             # into $(go env GOPATH)/bin
 ```
 
-`orca-tui --version` prints the version, commit and commit date. A release binary shows the tag's version; `go install …@v0.1.0` shows `0.1.0` (no commit: the module download carries none); a build in a clone shows Go's pseudo-version (`0.0.0-<date>-<commit>`, `+dirty` with local changes); `go run` shows `dev`.
+`orca-tui --version` prints the version, commit and commit date. A release binary shows the tag's version; `go install …@v0.1.1` shows `0.1.1` (no commit: the module download carries none); a build in a clone shows Go's pseudo-version (`0.0.0-<date>-<commit>`, `+dirty` with local changes); `go run` shows `dev`.
 
 **Where it finds Orca.** The runtime file (`orca-runtime.json`) and the usage readings are read from Orca's data directory, resolved as the `orca` CLI does: `$ORCA_USER_DATA_PATH` when set, else `~/Library/Application Support/orca` on macOS and `$XDG_CONFIG_HOME/orca` (`~/.config/orca`) on Linux. `--runtime` points somewhere else.
 

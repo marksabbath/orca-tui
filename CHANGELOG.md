@@ -8,9 +8,17 @@ While the version is 0.x, a minor release may change behavior (see Releases in t
 
 ## [Unreleased]
 
+## [0.1.1] - 2027-01-01
+
+First release with binaries. v0.1.0 was tagged but never released: its release build stopped on the bug fixed here, so it has no binaries. Everything listed under 0.1.0 in CHANGELOG.md ships in 0.1.1.
+
+### Fixed
+
+- macOS: closing a local terminal whose job ignores hangup no longer kills a terminal opened in the next second. The cleanup matched processes by PTY device, which macOS reuses at once; it now also checks their session.
+
 ## [0.1.0] - 2027-01-01
 
-First public release.
+Tagged only, never released (no binaries): the release build stopped on a macOS bug, fixed in 0.1.1.
 
 ### Added
 
@@ -27,5 +35,6 @@ First public release.
 - macOS and Linux (amd64 and arm64). On Linux, Orca's data directory is found as the `orca` CLI finds it (`$XDG_CONFIG_HOME/orca`), the clipboard uses wl-clipboard, xclip or xsel, and links open with `xdg-open`.
 - Release archives with the licenses of every embedded dependency (`THIRD_PARTY_NOTICES`).
 
-[Unreleased]: https://github.com/marksabbath/orca-tui/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/marksabbath/orca-tui/releases/tag/v0.1.0
+[Unreleased]: https://github.com/marksabbath/orca-tui/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/marksabbath/orca-tui/releases/tag/v0.1.1
+[0.1.0]: https://github.com/marksabbath/orca-tui/tree/v0.1.0
