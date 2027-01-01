@@ -8,6 +8,8 @@ While the version is 0.x, a minor release may change behavior (see Releases in t
 
 ## [Unreleased]
 
+## [0.1.2] - 2027-01-01
+
 ### Added
 
 - Homebrew tap for macOS: `brew install marksabbath/tap/orca-tui` builds the latest release from source ([marksabbath/homebrew-tap](https://github.com/marksabbath/homebrew-tap)).
@@ -44,6 +46,7 @@ Tagged only, never released (no binaries): the release build stopped on a macOS 
 - macOS and Linux (amd64 and arm64). On Linux, Orca's data directory is found as the `orca` CLI finds it (`$XDG_CONFIG_HOME/orca`), the clipboard uses wl-clipboard, xclip or xsel, and links open with `xdg-open`.
 - Release archives with the licenses of every embedded dependency (`THIRD_PARTY_NOTICES`).
 
-[Unreleased]: https://github.com/marksabbath/orca-tui/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/marksabbath/orca-tui/compare/v0.1.2...HEAD
+[0.1.2]: https://github.com/marksabbath/orca-tui/releases/tag/v0.1.2
 [0.1.1]: https://github.com/marksabbath/orca-tui/releases/tag/v0.1.1
 [0.1.0]: https://github.com/marksabbath/orca-tui/tree/v0.1.0
